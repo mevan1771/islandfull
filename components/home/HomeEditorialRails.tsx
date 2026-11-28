@@ -7,8 +7,11 @@ import type { HandpickedTour } from "@/app/actions/homepage-activities"
 
 const railClass =
   "flex w-full min-w-0 gap-3 md:gap-6 overflow-x-auto hide-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0"
+const destRailClass =
+  "flex w-full min-w-0 gap-3 md:gap-6 overflow-x-auto hide-scrollbar snap-x snap-mandatory pb-1"
 const cardClass = "shrink-0 w-[calc(50%-0.4rem)] md:w-[calc(25%-1.125rem)] group"
-const destCardClass = "shrink-0 w-[38%] md:w-[18.5%] group"
+const destCardClass =
+  "shrink-0 snap-start w-[calc((100%-0.75rem)/2)] md:w-[calc((100%-4.5rem)/4)] group"
 
 function RailHeader({ title, href, label }: { title: string; href: string; label: string }) {
   return (
@@ -65,7 +68,7 @@ export function TopDestinationsRail() {
   return (
     <section className="pt-1 pb-1 md:pt-2 md:pb-1">
       <RailHeader title="Top destinations" href="/destinations" label="See all" />
-      <div className={railClass}>
+      <div className={destRailClass}>
         {destinations.map((dest) => (
           <Link
             key={dest.id}
