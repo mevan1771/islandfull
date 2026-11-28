@@ -252,8 +252,8 @@ export function UserNavMenu({
         )}
         {showLoginNudge ? (
           <span
-            className={`absolute rounded-full bg-rose-500 ring-2 ring-white ${
-              isBar ? "top-2 right-[calc(50%-18px)] h-2.5 w-2.5" : "top-0 right-0 h-2.5 w-2.5"
+            className={`absolute rounded-full bg-rose-500 ring-1 ring-white ${
+              isBar ? "top-2.5 right-[calc(50%-14px)] h-1.5 w-1.5" : "top-0.5 right-0.5 h-1.5 w-1.5"
             }`}
             aria-hidden
           />
