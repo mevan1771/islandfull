@@ -231,7 +231,7 @@ export async function fetchHandpickedTours(limit = 10): Promise<HandpickedTour[]
     .order("featured_order", { ascending: true, nullsFirst: false })
     .limit(limit)
 
-  let rows = featured.data
+  let rows: any[] = featured.data || []
   if (featured.error && String(featured.error.message || "").includes("featured_order")) {
     const retry = await supabase
       .from("activities")
@@ -241,13 +241,13 @@ export async function fetchHandpickedTours(limit = 10): Promise<HandpickedTour[]
       .eq("is_paused_by_host", false)
       .eq("is_featured", true)
       .limit(limit)
-    rows = retry.data
+    rows = retry.data || []
   } else if (featured.error) {
     console.error("Failed to fetch handpicked tours:", featured.error)
     rows = []
   }
 
-  if (!rows?.length) {
+  if (!rows.length) {
     const fallback = await supabase
       .from("activities")
       .select("id, title, slug, location, price_usd, card_image_url, cover_image_url")
