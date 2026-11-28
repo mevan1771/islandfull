@@ -293,17 +293,22 @@ export function MobileSearch({
         aria-hidden
       />
       <div
-        className={`sm:hidden fixed inset-x-0 z-30 bg-zinc-50 px-4 pt-3 pb-1 transition-[transform,top] duration-200 ease-out ${
+        className={`sm:hidden fixed inset-x-0 z-30 bg-zinc-50 px-4 relative transition-[transform,top] duration-200 ease-out ${
           mapOpen
             ? "hidden"
             : atTop
-              ? "top-12 translate-y-0"
+              ? "top-12 translate-y-0 pt-3 pb-1"
               : chromeHidden
-                ? "top-0 -translate-y-full pointer-events-none"
-                : "top-0 translate-y-0"
+                ? "top-0 -translate-y-full pointer-events-none pt-2 pb-2"
+                : "top-0 translate-y-0 pt-2 pb-2 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-zinc-50"
         }`}
       >
-        <form onSubmit={handleSearch} className="bg-white rounded-full shadow-[0_8px_24px_rgba(15,23,42,0.10)]">
+        <form
+          onSubmit={handleSearch}
+          className={`bg-white rounded-full ${
+            atTop ? "shadow-[0_8px_24px_rgba(15,23,42,0.10)]" : "shadow-none"
+          }`}
+        >
           <div className="flex min-w-0 items-center h-11 overflow-hidden rounded-full border border-zinc-200 pl-3.5 pr-1 gap-1 focus-within:border-rose-400">
             <MapPin className="w-4 h-4 text-zinc-400 shrink-0" />
             <WhereField {...whereProps} showMenu />
