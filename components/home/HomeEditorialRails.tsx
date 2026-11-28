@@ -1,12 +1,9 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
-import { MapPin } from "lucide-react"
 import { getHomepageTopDestinations, destinationSlug } from "@/lib/destinations"
 import { getDestinationGuide } from "@/lib/destinationGuides"
-import { formatUSD } from "@/lib/utils"
-import { markHomeScrollForRestore, markPageReturn } from "@/lib/home-scroll"
+import { ActivityCard } from "@/components/activity/ActivityCard"
 import type { HandpickedTour } from "@/app/actions/homepage-activities"
 
 const railClass =
@@ -24,21 +21,6 @@ function RailHeader({ title, href, label }: { title: string; href: string; label
   )
 }
 
-function RailPhoto({ src, priority }: { src: string; priority?: boolean }) {
-  return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-xl md:rounded-3xl bg-zinc-100 shadow-md">
-      <Image
-        src={src}
-        alt=""
-        fill
-        priority={priority}
-        sizes="(max-width: 768px) 50vw, 25vw"
-        className="object-cover"
-      />
-    </div>
-  )
-}
-
 export function HandpickedToursRail({ tours }: { tours: HandpickedTour[] }) {
   if (!tours.length) return null
 
@@ -47,30 +29,29 @@ export function HandpickedToursRail({ tours }: { tours: HandpickedTour[] }) {
       <RailHeader title="Must go" href="/?vertical=tour" label="See all" />
       <div className={railClass}>
         {tours.map((tour, index) => (
-          <Link
-            key={tour.id}
-            href={`/activity/${tour.slug}`}
-            prefetch
-            className={cardClass}
-            onPointerDown={() => {
-              markHomeScrollForRestore(tour.slug)
-              markPageReturn()
-            }}
-          >
-            <div className="flex flex-col gap-2">
-              <RailPhoto src={tour.coverImage} priority={index < 2} />
-              <div className="px-1 sm:px-0">
-                <h3 className="text-xs sm:text-sm md:text-base font-semibold text-zinc-900 leading-tight line-clamp-2">
-                  {tour.title}
-                </h3>
-                <p className="mt-1 flex items-center gap-1 text-xs sm:text-sm text-gray-500 truncate">
-                  <MapPin className="w-3 h-3 shrink-0" />
-                  {tour.location.replace(", Sri Lanka", "")}
-                </p>
-                <p className="mt-1 text-sm font-bold text-zinc-900">{formatUSD(tour.priceUsd)}</p>
-              </div>
-            </div>
-          </Link>
+          <div key={tour.id} className={cardClass}>
+            <ActivityCard
+              id={tour.id}
+              title={tour.title}
+              slug={tour.slug}
+              location={tour.location}
+              duration={tour.duration}
+              priceUsd={tour.priceUsd}
+              coverImage={tour.coverImage}
+              isHiddenGem={tour.isHiddenGem}
+              rating={tour.rating}
+              reviewCount={tour.reviewCount}
+              pricingModel={tour.pricingModel as any}
+              maxGuests={tour.maxGuests}
+              priceSuffix={tour.price_suffix || undefined}
+              discountPrice={tour.discount_price || undefined}
+              dealEndDate={tour.deal_end_date || undefined}
+              pricingTiers={tour.pricingTiers}
+              allowOffers={tour.allowOffers}
+              href={`/activity/${tour.slug}`}
+              priority={index < 2}
+            />
+          </div>
         ))}
       </div>
     </section>

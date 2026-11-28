@@ -214,12 +214,51 @@ export type HandpickedTour = {
   title: string
   slug: string
   location: string
+  duration: string
   priceUsd: number
   coverImage: string
+  isHiddenGem?: boolean
+  rating?: number
+  reviewCount?: number
+  pricingModel?: string
+  maxGuests?: number
+  price_suffix?: string | null
+  discount_price?: number | null
+  deal_end_date?: string | null
+  pricingTiers?: unknown
+  allowOffers?: boolean
+}
+
+function mapHandpicked(d: any): HandpickedTour {
+  const reviews = Array.isArray(d.reviews) ? d.reviews : []
+  const rating =
+    reviews.length > 0
+      ? reviews.reduce((acc: number, rev: any) => acc + rev.rating, 0) / reviews.length
+      : undefined
+  return {
+    id: d.id,
+    title: d.title,
+    slug: d.slug,
+    location: d.location,
+    duration: d.duration || "",
+    priceUsd: Number(d.price_usd) || 0,
+    coverImage: d.card_image_url || d.cover_image_url || "/placeholder.jpg",
+    isHiddenGem: !!d.is_hidden_gem,
+    rating,
+    reviewCount: reviews.length,
+    pricingModel: d.pricing_model,
+    maxGuests: d.max_capacity,
+    price_suffix: d.price_suffix,
+    discount_price: d.discount_price,
+    deal_end_date: d.deal_end_date,
+    pricingTiers: d.pricing_tiers,
+    allowOffers: !!d.allow_offers,
+  }
 }
 
 export async function fetchHandpickedTours(limit = 10): Promise<HandpickedTour[]> {
-  const select = "id, title, slug, location, price_usd, card_image_url, cover_image_url, featured_order"
+  const select =
+    "id, title, slug, location, duration, price_usd, price_suffix, discount_price, deal_end_date, card_image_url, cover_image_url, is_hidden_gem, pricing_model, max_capacity, pricing_tiers, allow_offers, featured_order, reviews(rating)"
 
   const featured = await supabase
     .from("activities")
@@ -235,7 +274,7 @@ export async function fetchHandpickedTours(limit = 10): Promise<HandpickedTour[]
   if (featured.error && String(featured.error.message || "").includes("featured_order")) {
     const retry = await supabase
       .from("activities")
-      .select("id, title, slug, location, price_usd, card_image_url, cover_image_url")
+      .select("id, title, slug, location, duration, price_usd, price_suffix, discount_price, deal_end_date, card_image_url, cover_image_url, is_hidden_gem, pricing_model, max_capacity, pricing_tiers, allow_offers, reviews(rating)")
       .eq("category_type", "tour")
       .eq("status", "published")
       .eq("is_paused_by_host", false)
@@ -250,7 +289,7 @@ export async function fetchHandpickedTours(limit = 10): Promise<HandpickedTour[]
   if (!rows.length) {
     const fallback = await supabase
       .from("activities")
-      .select("id, title, slug, location, price_usd, card_image_url, cover_image_url")
+      .select("id, title, slug, location, duration, price_usd, price_suffix, discount_price, deal_end_date, card_image_url, cover_image_url, is_hidden_gem, pricing_model, max_capacity, pricing_tiers, allow_offers, reviews(rating)")
       .eq("category_type", "tour")
       .eq("status", "published")
       .eq("is_paused_by_host", false)
@@ -259,12 +298,5 @@ export async function fetchHandpickedTours(limit = 10): Promise<HandpickedTour[]
     rows = fallback.data || []
   }
 
-  return (rows || []).map((d: any) => ({
-    id: d.id,
-    title: d.title,
-    slug: d.slug,
-    location: d.location,
-    priceUsd: Number(d.price_usd) || 0,
-    coverImage: d.card_image_url || d.cover_image_url || "/placeholder.jpg",
-  }))
+  return (rows || []).map(mapHandpicked)
 }
