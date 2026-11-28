@@ -158,6 +158,16 @@ export default function SiteHeader() {
         <header className={headerClasses}>
             <div className={`max-w-7xl mx-auto px-4 flex min-w-0 items-center justify-between pointer-events-auto w-full ${isHomePage ? "h-12 md:h-full" : "h-16 md:h-full"}`}>
                 <div className="flex items-center gap-3">
+                    {exploreMapOpen && (
+                        <button
+                            type="button"
+                            onClick={() => setExploreMapOpen(false)}
+                            className="lg:hidden flex items-center justify-center -ml-1 p-1 rounded-full hover:bg-black/5 active:scale-90 transition-transform cursor-pointer touch-manipulation"
+                            aria-label="Back"
+                        >
+                            <ChevronLeft className={`w-6 h-6 ${iconColor}`} />
+                        </button>
+                    )}
                     {isActivityPage && (
                         <button
                             type="button"

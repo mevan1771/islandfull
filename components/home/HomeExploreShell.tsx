@@ -1,7 +1,6 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { X } from "lucide-react"
 import { MapClientWrapper } from "@/components/map/MapClientWrapper"
 import type { MapTour } from "@/components/map/InteractiveMap"
 import { useExploreMapStore } from "@/store/useExploreMapStore"
@@ -122,14 +121,6 @@ export function HomeExploreShell({
         aria-hidden={!open}
       >
         <div className="relative h-full min-h-0 w-full overflow-hidden lg:rounded-3xl lg:border lg:border-white/20 lg:shadow-2xl lg:bg-zinc-900">
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label="Close map"
-            className="lg:hidden absolute top-3 right-3 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-white text-zinc-800 shadow-lg touch-manipulation"
-          >
-            <X className="h-4 w-4" />
-          </button>
           {mounted ? (
             <MapClientWrapper
               tours={pins}
