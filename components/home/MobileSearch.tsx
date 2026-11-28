@@ -293,20 +293,20 @@ export function MobileSearch({
         aria-hidden
       />
       <div
-        className={`sm:hidden fixed inset-x-0 z-30 bg-zinc-50 px-4 transition-[transform,top] duration-200 ease-out ${
+        className={`sm:hidden fixed inset-x-0 z-30 px-4 transition-[transform,top] duration-200 ease-out ${
           mapOpen
             ? "hidden"
             : atTop
-              ? "top-12 translate-y-0 pt-3 pb-1"
+              ? "top-12 translate-y-0 bg-zinc-50 pt-3 pb-1"
               : chromeHidden
-                ? "top-0 -translate-y-full pointer-events-none pt-2 pb-1"
-                : "top-0 translate-y-0 pt-2 pb-1"
+                ? "top-0 -translate-y-full pointer-events-none bg-transparent pt-2 pb-0"
+                : "top-0 translate-y-0 bg-transparent pt-2 pb-0 pointer-events-none"
         }`}
       >
         <form
           onSubmit={handleSearch}
-          className={`bg-white rounded-full ${
-            atTop ? "shadow-[0_8px_24px_rgba(15,23,42,0.10)]" : "shadow-none"
+          className={`pointer-events-auto bg-white rounded-full ${
+            atTop ? "shadow-[0_8px_24px_rgba(15,23,42,0.10)]" : "shadow-[0_8px_28px_rgba(15,23,42,0.18)]"
           }`}
         >
           <div className="flex min-w-0 items-center h-11 overflow-hidden rounded-full border border-zinc-200 pl-3.5 pr-1 gap-1 focus-within:border-rose-400">
