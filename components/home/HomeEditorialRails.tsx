@@ -2,13 +2,13 @@
 
 import Link from "next/link"
 import { getHomepageTopDestinations, destinationSlug } from "@/lib/destinations"
-import { getDestinationGuide } from "@/lib/destinationGuides"
 import { ActivityCard } from "@/components/activity/ActivityCard"
 import type { HandpickedTour } from "@/app/actions/homepage-activities"
 
 const railClass =
   "flex w-full min-w-0 gap-3 md:gap-6 overflow-x-auto hide-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0"
 const cardClass = "shrink-0 w-[calc(50%-0.4rem)] md:w-[calc(25%-1.125rem)] group"
+const destCardClass = "shrink-0 w-[38%] md:w-[18.5%] group"
 
 function RailHeader({ title, href, label }: { title: string; href: string; label: string }) {
   return (
@@ -63,41 +63,31 @@ export function TopDestinationsRail() {
   if (!destinations.length) return null
 
   return (
-    <section className="py-4 md:py-6">
-      <RailHeader title="Top destinations" href="/destinations" label="Explore" />
+    <section className="pt-1 pb-1 md:pt-2 md:pb-1">
+      <RailHeader title="Top destinations" href="/destinations" label="See all" />
       <div className={railClass}>
-        {destinations.map((dest) => {
-          const guide = getDestinationGuide(dest.name)
-          return (
-            <Link
-              key={dest.id}
-              href={`/destinations?dest=${destinationSlug(dest.name)}`}
-              prefetch
-              className={cardClass}
-            >
-              <div className="flex flex-col min-h-0">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-zinc-900 shadow-sm">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={dest.image}
-                    alt={dest.name}
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                  <div className="absolute bottom-2 left-2 right-2 z-10">
-                    <span className="inline-block uppercase font-bold tracking-wider rounded-full px-2.5 py-1 text-[10px] bg-white/90 text-zinc-900 shadow-sm">
-                      {dest.name}
-                    </span>
-                  </div>
-                </div>
-                {guide ? (
-                  <p className="mt-1.5 px-0.5 text-[11px] md:text-xs font-medium text-zinc-800 truncate">
-                    {guide.region}
-                  </p>
-                ) : null}
+        {destinations.map((dest) => (
+          <Link
+            key={dest.id}
+            href={`/destinations?dest=${destinationSlug(dest.name)}`}
+            prefetch
+            className={destCardClass}
+          >
+            <div className="relative aspect-square overflow-hidden rounded-xl md:rounded-3xl bg-zinc-100 shadow-md">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={dest.image}
+                alt={dest.name}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="absolute bottom-2 left-2 right-2 z-10">
+                <span className="inline-block uppercase font-bold tracking-wider rounded-full px-2.5 py-1 text-[10px] bg-white/90 text-zinc-900 shadow-sm">
+                  {dest.name}
+                </span>
               </div>
-            </Link>
-          )
-        })}
+            </div>
+          </Link>
+        ))}
       </div>
     </section>
   )

@@ -250,6 +250,12 @@ export function ActivityGrid({
     <div>
       {showDestinations ? <TopDestinationsRail /> : null}
 
+      {showDestinations ? (
+        <h2 className="mb-3 text-base md:text-lg font-bold text-zinc-900">
+          {filters.vertical === "hotel" ? "Hotels" : "Tours"}
+        </h2>
+      ) : null}
+
       <div className={gridCols}>
         {showPlanTile ? <TransportPlanEntry /> : null}
         {leading.map((cell, index) => (
