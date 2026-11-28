@@ -1,16 +1,15 @@
 "use client"
 
+import { useRef, type ReactNode } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { getHomepageTopDestinations, destinationSlug } from "@/lib/destinations"
-import { ActivityCard } from "@/components/activity/ActivityCard"
+import { markHomeScrollForRestore, markPageReturn } from "@/lib/home-scroll"
 import type { HandpickedTour } from "@/app/actions/homepage-activities"
 
-const railClass =
-  "flex w-full min-w-0 gap-3 md:gap-6 overflow-x-auto hide-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0"
-const destRailClass =
+const editorialRailClass =
   "flex w-full min-w-0 gap-2.5 md:gap-4 overflow-x-auto hide-scrollbar snap-x snap-mandatory pb-1"
-const cardClass = "shrink-0 w-[calc(50%-0.4rem)] md:w-[calc(25%-1.125rem)] group"
-const destCardClass =
+const editorialCardClass =
   "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-4rem)/5)] group"
 
 function RailHeader({ title, href, label }: { title: string; href: string; label: string }) {
@@ -24,37 +23,96 @@ function RailHeader({ title, href, label }: { title: string; href: string; label
   )
 }
 
+function RailLink({
+  href,
+  className,
+  slug,
+  children,
+}: {
+  href: string
+  className?: string
+  slug?: string
+  children: ReactNode
+}) {
+  const pointerStart = useRef({ x: 0, y: 0 })
+  return (
+    <Link
+      href={href}
+      prefetch
+      className={className}
+      data-home-card={slug}
+      onPointerDown={(event) => {
+        pointerStart.current = { x: event.clientX, y: event.clientY }
+        if (slug) {
+          markHomeScrollForRestore(slug)
+          markPageReturn()
+        }
+      }}
+      onClick={(event) => {
+        const moved =
+          Math.abs(event.clientX - pointerStart.current.x) > 12 ||
+          Math.abs(event.clientY - pointerStart.current.y) > 12
+        if (moved) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+      }}
+    >
+      {children}
+    </Link>
+  )
+}
+
+function RailPhoto({
+  src,
+  alt,
+  priority,
+}: {
+  src: string
+  alt: string
+  priority?: boolean
+}) {
+  return (
+    <div className="relative aspect-square overflow-hidden rounded-xl md:rounded-3xl bg-zinc-100 shadow-md">
+      {src.startsWith("http") ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <Image
+          src={src || "/placeholder.jpg"}
+          alt={alt}
+          fill
+          priority={priority}
+          sizes="(max-width: 768px) 33vw, 20vw"
+          className="object-cover"
+        />
+      )}
+    </div>
+  )
+}
+
 export function HandpickedToursRail({ tours }: { tours: HandpickedTour[] }) {
   if (!tours.length) return null
 
   return (
     <section className="py-4 md:py-6">
       <RailHeader title="Must go" href="/?vertical=tour" label="See all" />
-      <div className={railClass}>
+      <div className={editorialRailClass}>
         {tours.map((tour, index) => (
-          <div key={tour.id} className={cardClass}>
-            <ActivityCard
-              id={tour.id}
-              title={tour.title}
-              slug={tour.slug}
-              location={tour.location}
-              duration={tour.duration}
-              priceUsd={tour.priceUsd}
-              coverImage={tour.coverImage}
-              isHiddenGem={tour.isHiddenGem}
-              rating={tour.rating}
-              reviewCount={tour.reviewCount}
-              pricingModel={tour.pricingModel as any}
-              maxGuests={tour.maxGuests}
-              priceSuffix={tour.price_suffix || undefined}
-              discountPrice={tour.discount_price || undefined}
-              dealEndDate={tour.deal_end_date || undefined}
-              pricingTiers={tour.pricingTiers}
-              allowOffers={tour.allowOffers}
-              href={`/activity/${tour.slug}`}
-              priority={index < 2}
-            />
-          </div>
+          <RailLink
+            key={tour.id}
+            href={`/activity/${tour.slug}`}
+            slug={tour.slug}
+            className={editorialCardClass}
+          >
+            <RailPhoto src={tour.coverImage} alt={tour.title} priority={index < 3} />
+            <h3 className="mt-1.5 px-0.5 text-xs md:text-sm font-semibold text-zinc-900 leading-tight line-clamp-2 group-hover:text-rose-500 transition-colors">
+              {tour.title}
+            </h3>
+            <p className="mt-0.5 px-0.5 text-[11px] md:text-xs text-zinc-500 truncate">
+              {tour.location.replace(", Sri Lanka", "")}
+            </p>
+          </RailLink>
         ))}
       </div>
     </section>
@@ -68,13 +126,12 @@ export function TopDestinationsRail() {
   return (
     <section className="pt-1 pb-1 md:pt-2 md:pb-1">
       <RailHeader title="Top destinations" href="/destinations" label="See all" />
-      <div className={destRailClass}>
+      <div className={editorialRailClass}>
         {destinations.map((dest) => (
-          <Link
+          <RailLink
             key={dest.id}
             href={`/destinations?dest=${destinationSlug(dest.name)}`}
-            prefetch
-            className={destCardClass}
+            className={editorialCardClass}
           >
             <div className="relative aspect-square overflow-hidden rounded-xl md:rounded-3xl bg-zinc-100 shadow-md">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -89,7 +146,7 @@ export function TopDestinationsRail() {
                 </span>
               </div>
             </div>
-          </Link>
+          </RailLink>
         ))}
       </div>
     </section>
