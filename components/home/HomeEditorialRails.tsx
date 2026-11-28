@@ -8,10 +8,10 @@ import type { HandpickedTour } from "@/app/actions/homepage-activities"
 const railClass =
   "flex w-full min-w-0 gap-3 md:gap-6 overflow-x-auto hide-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0"
 const destRailClass =
-  "flex w-full min-w-0 gap-3 md:gap-6 overflow-x-auto hide-scrollbar snap-x snap-mandatory pb-1"
+  "flex w-full min-w-0 gap-2.5 md:gap-4 overflow-x-auto hide-scrollbar snap-x snap-mandatory pb-1"
 const cardClass = "shrink-0 w-[calc(50%-0.4rem)] md:w-[calc(25%-1.125rem)] group"
 const destCardClass =
-  "shrink-0 snap-start w-[calc((100%-0.75rem)/2)] md:w-[calc((100%-4.5rem)/4)] group"
+  "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-4rem)/5)] group"
 
 function RailHeader({ title, href, label }: { title: string; href: string; label: string }) {
   return (
@@ -84,7 +84,7 @@ export function TopDestinationsRail() {
                 className="absolute inset-0 h-full w-full object-cover"
               />
               <div className="absolute bottom-2 left-2 right-2 z-10">
-                <span className="inline-block uppercase font-bold tracking-wider rounded-full px-2.5 py-1 text-[10px] bg-white/90 text-zinc-900 shadow-sm">
+                <span className="inline-block max-w-full truncate uppercase font-bold tracking-wider rounded-full px-2 py-1 text-[10px] bg-white/90 text-zinc-900 shadow-sm">
                   {dest.name}
                 </span>
               </div>
