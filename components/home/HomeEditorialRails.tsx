@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
+import { MapPin } from "lucide-react"
 import { getHomepageTopDestinations, destinationSlug } from "@/lib/destinations"
 import { getDestinationGuide } from "@/lib/destinationGuides"
 import { formatUSD } from "@/lib/utils"
@@ -9,28 +10,31 @@ import { markHomeScrollForRestore, markPageReturn } from "@/lib/home-scroll"
 import type { HandpickedTour } from "@/app/actions/homepage-activities"
 
 const railClass =
-  "flex w-full min-w-0 gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory hide-scrollbar touch-pan-x pb-1 -mx-4 px-4 md:mx-0 md:px-0"
+  "flex w-full min-w-0 gap-3 md:gap-6 overflow-x-auto hide-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0"
+const cardClass = "shrink-0 w-[calc(50%-0.4rem)] md:w-[calc(25%-1.125rem)] group"
 
-function RailHeader({
-  title,
-  subtitle,
-  href,
-  label,
-}: {
-  title: string
-  subtitle: string
-  href: string
-  label: string
-}) {
+function RailHeader({ title, href, label }: { title: string; href: string; label: string }) {
   return (
-    <div className="mb-3 flex items-end justify-between gap-3">
-      <div className="min-w-0">
-        <h2 className="text-[1.05rem] md:text-xl font-bold tracking-tight text-zinc-900">{title}</h2>
-        <p className="mt-0.5 text-sm text-zinc-500">{subtitle}</p>
-      </div>
-      <Link href={href} prefetch className="shrink-0 text-sm font-semibold text-zinc-900">
+    <div className="mb-3 flex items-center justify-between gap-3">
+      <h2 className="text-base md:text-lg font-bold text-zinc-900">{title}</h2>
+      <Link href={href} prefetch className="text-sm font-semibold text-zinc-500 hover:text-zinc-900">
         {label}
       </Link>
+    </div>
+  )
+}
+
+function RailPhoto({ src, priority }: { src: string; priority?: boolean }) {
+  return (
+    <div className="relative aspect-square w-full overflow-hidden rounded-xl md:rounded-3xl bg-zinc-100 shadow-md">
+      <Image
+        src={src}
+        alt=""
+        fill
+        priority={priority}
+        sizes="(max-width: 768px) 50vw, 25vw"
+        className="object-cover"
+      />
     </div>
   )
 }
@@ -39,40 +43,33 @@ export function HandpickedToursRail({ tours }: { tours: HandpickedTour[] }) {
   if (!tours.length) return null
 
   return (
-    <section className="py-5 md:py-7">
-      <RailHeader
-        title="Must go"
-        subtitle="Handpicked tours we’d book ourselves"
-        href="/?vertical=tour"
-        label="See all"
-      />
+    <section className="py-4 md:py-6">
+      <RailHeader title="Must go" href="/?vertical=tour" label="See all" />
       <div className={railClass}>
         {tours.map((tour, index) => (
           <Link
             key={tour.id}
             href={`/activity/${tour.slug}`}
             prefetch
-            className="snap-start shrink-0 w-[9.75rem] md:w-[13.5rem] group"
+            className={cardClass}
             onPointerDown={() => {
               markHomeScrollForRestore(tour.slug)
               markPageReturn()
             }}
           >
-            <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-zinc-200 shadow-sm">
-              <Image
-                src={tour.coverImage}
-                alt=""
-                fill
-                priority={index < 2}
-                sizes="(max-width: 768px) 42vw, 216px"
-                className="object-cover"
-              />
+            <div className="flex flex-col gap-2">
+              <RailPhoto src={tour.coverImage} priority={index < 2} />
+              <div className="px-1 sm:px-0">
+                <h3 className="text-xs sm:text-sm md:text-base font-semibold text-zinc-900 leading-tight line-clamp-2">
+                  {tour.title}
+                </h3>
+                <p className="mt-1 flex items-center gap-1 text-xs sm:text-sm text-gray-500 truncate">
+                  <MapPin className="w-3 h-3 shrink-0" />
+                  {tour.location.replace(", Sri Lanka", "")}
+                </p>
+                <p className="mt-1 text-sm font-bold text-zinc-900">{formatUSD(tour.priceUsd)}</p>
+              </div>
             </div>
-            <p className="mt-2 text-[13px] md:text-sm font-semibold text-zinc-900 leading-snug line-clamp-2">
-              {tour.title}
-            </p>
-            <p className="mt-0.5 text-xs text-zinc-500 truncate">{tour.location.replace(", Sri Lanka", "")}</p>
-            <p className="mt-0.5 text-sm font-bold text-zinc-900">{formatUSD(tour.priceUsd)}</p>
           </Link>
         ))}
       </div>
@@ -85,38 +82,28 @@ export function TopDestinationsRail() {
   if (!destinations.length) return null
 
   return (
-    <section className="py-5 md:py-7">
-      <RailHeader
-        title="Top destinations"
-        subtitle="The island’s essentials — start here"
-        href="/destinations"
-        label="Explore"
-      />
+    <section className="py-4 md:py-6">
+      <RailHeader title="Top destinations" href="/destinations" label="Explore" />
       <div className={railClass}>
         {destinations.map((dest, index) => {
           const guide = getDestinationGuide(dest.name)
-          const href = `/destinations?dest=${destinationSlug(dest.name)}`
           return (
             <Link
               key={dest.id}
-              href={href}
+              href={`/destinations?dest=${destinationSlug(dest.name)}`}
               prefetch
-              className="snap-start shrink-0 w-[9.75rem] md:w-[13.5rem] group"
+              className={cardClass}
             >
-              <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-zinc-200 shadow-sm">
-                <Image
-                  src={dest.image}
-                  alt=""
-                  fill
-                  priority={index < 2}
-                  sizes="(max-width: 768px) 42vw, 216px"
-                  className="object-cover"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent px-3 pb-3 pt-10">
-                  <p className="text-white text-sm font-bold leading-tight">{dest.name}</p>
-                  {guide?.region ? (
-                    <p className="text-white/80 text-[11px] mt-0.5">{guide.region}</p>
-                  ) : null}
+              <div className="flex flex-col gap-2">
+                <RailPhoto src={dest.image} priority={index < 2} />
+                <div className="px-1 sm:px-0">
+                  <h3 className="text-xs sm:text-sm md:text-base font-semibold text-zinc-900 leading-tight">
+                    {dest.name}
+                  </h3>
+                  <p className="mt-1 flex items-center gap-1 text-xs sm:text-sm text-gray-500 truncate">
+                    <MapPin className="w-3 h-3 shrink-0" />
+                    {guide?.region || "Sri Lanka"}
+                  </p>
                 </div>
               </div>
             </Link>
