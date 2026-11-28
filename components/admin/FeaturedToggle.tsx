@@ -35,7 +35,7 @@ export function FeaturedToggle({ id, initialStatus }: { id: string, initialStatu
     <button 
       onClick={handleToggle}
       disabled={isPending}
-      title={isFeatured ? "Unfeature Activity" : "Feature this Activity (Pin to top)"}
+      title={isFeatured ? "Remove from Must go on the homepage" : "Add to Must go on the homepage"}
       className={`flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full transition-all active:scale-95 ${
         isFeatured 
           ? 'bg-yellow-50 border border-yellow-200 hover:bg-yellow-100' 

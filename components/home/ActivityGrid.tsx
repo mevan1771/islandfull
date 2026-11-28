@@ -13,7 +13,9 @@ import {
 } from "@/lib/homepage-feed"
 import type { SpotlightConfig } from "@/components/admin/SpotlightClient"
 import { TransportPlanEntry } from "@/components/home/TransportPlanEntry"
+import { HandpickedToursRail, TopDestinationsRail } from "@/components/home/HomeEditorialRails"
 import { useExploreMapStore } from "@/store/useExploreMapStore"
+import type { HandpickedTour } from "@/app/actions/homepage-activities"
 
 type MustSeePlace = {
   id: string
@@ -35,6 +37,8 @@ interface ActivityGridProps {
   filters: HomepageActivityFilters
   spotlightSlides?: SpotlightConfig[] | null
   mustSeePlaces?: MustSeePlace[]
+  handpickedTours?: HandpickedTour[]
+  showDestinationRail?: boolean
 }
 
 function ActivityCardFromItem({ act, priority = false }: { act: HomepageActivity; priority?: boolean }) {
@@ -125,6 +129,8 @@ export function ActivityGrid({
   filters,
   spotlightSlides,
   mustSeePlaces = [],
+  handpickedTours = [],
+  showDestinationRail = false,
 }: ActivityGridProps) {
   const { favorites, isHydrated } = useFavorites()
   const mapOpen = useExploreMapStore((s) => s.open)
@@ -180,6 +186,14 @@ export function ActivityGrid({
   const showPlanTile = filters.vertical === "transport" && currentCategory !== "saved"
   const columns = mapOpen ? 3 : 4
   const cells = withMustSeeSlots(displayActivities, placesForGrid, showPlanTile ? columns - 1 : 0, columns)
+
+  const showCollections =
+    !mapOpen &&
+    currentCategory !== "saved" &&
+    !filters.location &&
+    (!filters.category || filters.category === "all")
+  const showHandpicked = showCollections && handpickedTours.length > 0
+  const showDestinations = showCollections && showDestinationRail
 
   const showSpotlight =
     !mapOpen &&
@@ -243,6 +257,11 @@ export function ActivityGrid({
             priority={index < 4}
           />
         ))}
+      </div>
+
+      {showHandpicked ? <HandpickedToursRail tours={handpickedTours} /> : null}
+
+      <div className={gridCols}>
         {showSpotlight ? (
           <div className="hidden md:contents">
             {desktopOnlyBeforeSpotlight.map((cell) => (
@@ -261,6 +280,8 @@ export function ActivityGrid({
           <SpotlightCarousel slides={spotlightSlides} embedded />
         </div>
       )}
+
+      {showDestinations ? <TopDestinationsRail /> : null}
 
       {(trailing.length > 0 || (showSpotlight && desktopOnlyBeforeSpotlight.length > 0)) && (
         <div className={`${gridCols} mt-4 md:mt-8`}>

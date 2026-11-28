@@ -42,7 +42,7 @@ export default async function AdminToursDashboard() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-3xl font-bold text-zinc-900 tracking-tight">Tours</h1>
-            <p className="text-zinc-500 mt-1">Manage your tour catalog and onboard new operators.</p>
+            <p className="text-zinc-500 mt-1">Manage your tour catalog. Star a tour to put it in Must go on the homepage.</p>
           </div>
           <div className="flex items-center gap-3">
             {isAdmin && <SyncAllButton />}

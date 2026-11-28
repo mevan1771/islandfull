@@ -8,7 +8,7 @@ import { HeaderThemeSetter } from "@/components/layout/HeaderThemeSetter"
 import { HomeExploreShell } from "@/components/home/HomeExploreShell"
 import { getFeaturedSpotlight, getHomepageCategoryMap, getHomepageMapListings } from "@/lib/homepage-hero"
 import { toMapTours } from "@/lib/map-listings"
-import { fetchHomepageActivities, fetchMustSeePlaces } from "@/app/actions/homepage-activities"
+import { fetchHomepageActivities, fetchHandpickedTours, fetchMustSeePlaces } from "@/app/actions/homepage-activities"
 import { HOMEPAGE_PAGE_SIZE, publicVertical } from "@/lib/homepage-feed"
 import type { SpotlightConfig } from "@/components/admin/SpotlightClient"
 import type { Metadata } from "next"
@@ -126,9 +126,10 @@ async function ActivityGridServer({
   }
 
   const limit = filters.category === "saved" ? 100 : HOMEPAGE_PAGE_SIZE
-  const [{ activities, total }, mustSeePlaces] = await Promise.all([
+  const [{ activities, total }, mustSeePlaces, handpickedTours] = await Promise.all([
     fetchHomepageActivities(filters, 0, limit),
     filters.vertical === "tour" ? fetchMustSeePlaces() : Promise.resolve([]),
+    filters.vertical === "tour" ? fetchHandpickedTours() : Promise.resolve([]),
   ])
 
   return (
@@ -139,6 +140,8 @@ async function ActivityGridServer({
       filters={filters}
       spotlightSlides={spotlightSlides}
       mustSeePlaces={mustSeePlaces}
+      handpickedTours={handpickedTours}
+      showDestinationRail={filters.vertical === "tour" || filters.vertical === "hotel"}
     />
   )
 }

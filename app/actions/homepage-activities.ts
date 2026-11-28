@@ -208,3 +208,63 @@ export async function fetchMustSeePlaces(limit = 12) {
     coverImage: d.card_image_url || d.cover_image_url,
   }))
 }
+
+export type HandpickedTour = {
+  id: string
+  title: string
+  slug: string
+  location: string
+  priceUsd: number
+  coverImage: string
+}
+
+export async function fetchHandpickedTours(limit = 10): Promise<HandpickedTour[]> {
+  const select = "id, title, slug, location, price_usd, card_image_url, cover_image_url, featured_order"
+
+  const featured = await supabase
+    .from("activities")
+    .select(select)
+    .eq("category_type", "tour")
+    .eq("status", "published")
+    .eq("is_paused_by_host", false)
+    .eq("is_featured", true)
+    .order("featured_order", { ascending: true, nullsFirst: false })
+    .limit(limit)
+
+  let rows = featured.data
+  if (featured.error && String(featured.error.message || "").includes("featured_order")) {
+    const retry = await supabase
+      .from("activities")
+      .select("id, title, slug, location, price_usd, card_image_url, cover_image_url")
+      .eq("category_type", "tour")
+      .eq("status", "published")
+      .eq("is_paused_by_host", false)
+      .eq("is_featured", true)
+      .limit(limit)
+    rows = retry.data
+  } else if (featured.error) {
+    console.error("Failed to fetch handpicked tours:", featured.error)
+    rows = []
+  }
+
+  if (!rows?.length) {
+    const fallback = await supabase
+      .from("activities")
+      .select("id, title, slug, location, price_usd, card_image_url, cover_image_url")
+      .eq("category_type", "tour")
+      .eq("status", "published")
+      .eq("is_paused_by_host", false)
+      .order("created_at", { ascending: false })
+      .limit(limit)
+    rows = fallback.data || []
+  }
+
+  return (rows || []).map((d: any) => ({
+    id: d.id,
+    title: d.title,
+    slug: d.slug,
+    location: d.location,
+    priceUsd: Number(d.price_usd) || 0,
+    coverImage: d.card_image_url || d.cover_image_url || "/placeholder.jpg",
+  }))
+}
