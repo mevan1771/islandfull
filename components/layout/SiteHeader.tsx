@@ -144,19 +144,19 @@ export default function SiteHeader() {
     const logoFilter = `${effectiveDarkTextMobile ? 'brightness-0 opacity-80' : ''} ${effectiveDarkTextDesktop ? 'md:brightness-0 md:opacity-80' : 'md:brightness-100 md:opacity-100'}`
 
     const headerClasses = isActivityPage
-        ? "fixed top-0 left-0 right-0 z-50 w-full h-16 md:h-20 pointer-events-none bg-white shadow-sm"
+        ? "fixed top-0 left-0 right-0 z-50 w-full h-14 md:h-20 pointer-events-none bg-white shadow-sm"
         : isDestinationsPage || isSupportPage || isTripsPage || isTransportPage
-        ? "sticky top-0 left-0 right-0 z-50 w-full md:py-2 pointer-events-none bg-white/95 backdrop-blur-md shadow-sm"
+        ? "sticky top-0 left-0 right-0 z-50 w-full h-14 md:h-auto md:py-2 pointer-events-none bg-white/95 backdrop-blur-md shadow-sm"
         : isHomePage
-        ? `max-md:fixed md:sticky top-0 left-0 right-0 z-50 h-12 md:h-auto w-full min-w-0 max-w-full pointer-events-none bg-white/95 backdrop-blur-md shadow-sm md:py-2 transition-transform duration-200 ease-out ${
+        ? `max-md:fixed md:sticky top-0 left-0 right-0 z-50 h-14 md:h-auto w-full min-w-0 max-w-full pointer-events-none bg-white/95 backdrop-blur-md shadow-sm md:py-2 transition-transform duration-200 ease-out ${
             isVisible || exploreMapOpen ? "max-md:translate-y-0" : "max-md:-translate-y-full max-md:pointer-events-none"
           }`
-        : "absolute top-0 left-0 right-0 z-50 md:z-40 w-full md:pt-10 md:pb-12 pointer-events-none"
+        : "absolute top-0 left-0 right-0 z-50 md:z-40 w-full h-14 md:h-auto md:pt-10 md:pb-12 pointer-events-none"
 
     return (
         <>
         <header className={headerClasses}>
-            <div className={`max-w-7xl mx-auto px-4 flex min-w-0 items-center justify-between pointer-events-auto w-full ${isHomePage ? "h-12 md:h-full" : "h-16 md:h-full"}`}>
+            <div className="max-w-7xl mx-auto px-4 flex min-w-0 items-center justify-between pointer-events-auto w-full h-14 md:h-full">
                 <div className="flex items-center gap-3">
                     {exploreMapOpen && (
                         <button
@@ -355,7 +355,7 @@ export default function SiteHeader() {
                 </div>
             </div>
         </header>
-        {isActivityPage ? <div className="h-16 md:h-20 shrink-0" aria-hidden /> : null}
+        {isActivityPage ? <div className="h-14 md:h-20 shrink-0" aria-hidden /> : null}
         </>
     )
 }

@@ -289,7 +289,7 @@ export function MobileSearch({
       <div
         ref={slotRef}
         data-home-search-card
-        className={`sm:hidden ${mapOpen ? "hidden" : "h-[6.75rem]"}`}
+        className={`sm:hidden ${mapOpen ? "hidden" : "h-[7.25rem]"}`}
         aria-hidden
       />
       <div
@@ -297,7 +297,7 @@ export function MobileSearch({
           mapOpen
             ? "hidden"
             : atTop
-              ? "top-12 translate-y-0 bg-zinc-50 pt-3 pb-1"
+              ? "top-14 translate-y-0 bg-zinc-50 pt-3 pb-1"
               : chromeHidden
                 ? "top-0 -translate-y-full pointer-events-none bg-transparent pt-2 pb-0"
                 : "top-0 translate-y-0 bg-transparent pt-2 pb-0 pointer-events-none"
