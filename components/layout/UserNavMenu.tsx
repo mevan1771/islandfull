@@ -8,6 +8,8 @@ import { CircleHelp, Heart, House, LogOut, MapPinned, MessageCircle, Settings, S
 import { markHomeArriveTop } from "@/lib/home-scroll"
 import { useMobileChromeStore } from "@/store/useMobileChromeStore"
 
+const NUDGE_KEY = "islandfull:account-nudge-seen"
+
 const menuItem =
   "flex items-center gap-3 min-h-11 w-full rounded-xl px-3 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 transition-colors cursor-pointer"
 
@@ -154,13 +156,28 @@ export function UserNavMenu({
   const { user, isSignedIn } = useUser()
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [nudgeSeen, setNudgeSeen] = useState(true)
   const isBar = layout === "bar"
   const lockChrome = useMobileChromeStore((s) => s.lock)
   const unlockChrome = useMobileChromeStore((s) => s.unlock)
 
   useEffect(() => {
     setMounted(true)
+    try {
+      setNudgeSeen(window.localStorage.getItem(NUDGE_KEY) === "1")
+    } catch {
+      setNudgeSeen(false)
+    }
   }, [])
+
+  function markNudgeSeen() {
+    setNudgeSeen(true)
+    try {
+      window.localStorage.setItem(NUDGE_KEY, "1")
+    } catch {
+      // Ignore storage failures.
+    }
+  }
 
   useEffect(() => {
     if (!open) return
@@ -180,6 +197,7 @@ export function UserNavMenu({
 
   const firstName = user?.firstName || user?.fullName?.split(" ")[0]
   const imageUrl = user?.imageUrl
+  const showLoginNudge = mounted && !isSignedIn && !nudgeSeen
 
   const menuBody = isSignedIn ? (
     <LoggedInActions onNavigate={() => setOpen(false)} />
@@ -208,11 +226,14 @@ export function UserNavMenu({
         type="button"
         aria-label={isSignedIn ? "Account menu" : "Sign in"}
         aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          if (!isSignedIn) markNudgeSeen()
+          setOpen((value) => !value)
+        }}
         className={
           isBar
-            ? `flex items-center justify-center w-full h-16 cursor-pointer touch-manipulation select-none active:scale-[0.88] transition-transform duration-75 ${open ? "text-zinc-900" : "text-zinc-700"}`
-            : `overflow-hidden shrink-0 ${triggerClassName || "w-8 h-8 md:w-10 md:h-10"}`
+            ? `relative flex items-center justify-center w-full h-16 cursor-pointer touch-manipulation select-none active:scale-[0.88] transition-transform duration-75 ${open ? "text-zinc-900" : "text-zinc-700"}`
+            : `relative shrink-0 ${triggerClassName || "w-8 h-8 md:w-10 md:h-10"}`
         }
       >
         {imageUrl && isSignedIn ? (
@@ -229,6 +250,14 @@ export function UserNavMenu({
         ) : (
           personIcon
         )}
+        {showLoginNudge ? (
+          <span
+            className={`absolute rounded-full bg-rose-500 ring-2 ring-white ${
+              isBar ? "top-2 right-[calc(50%-18px)] h-2.5 w-2.5" : "top-0 right-0 h-2.5 w-2.5"
+            }`}
+            aria-hidden
+          />
+        ) : null}
       </button>
 
       {open && (
