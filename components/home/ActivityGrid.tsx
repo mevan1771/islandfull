@@ -242,9 +242,10 @@ export function ActivityGrid({
 
   const planOffset = showPlanTile ? 1 : 0
   const leadingCount = 8 - planOffset
+  const afterMustGoCount = 8
   const leading = cells.slice(0, leadingCount)
-  const desktopOnlyBeforeSpotlight = cells.slice(leadingCount, leadingCount + 4)
-  const trailing = cells.slice(leadingCount + 4)
+  const afterMustGo = cells.slice(leadingCount, leadingCount + afterMustGoCount)
+  const trailing = cells.slice(leadingCount + afterMustGoCount)
 
   return (
     <div>
@@ -269,19 +270,13 @@ export function ActivityGrid({
 
       {showHandpicked ? <HandpickedToursRail tours={handpickedTours} /> : null}
 
-      <div className={gridCols}>
-        {showSpotlight ? (
-          <div className="hidden md:contents">
-            {desktopOnlyBeforeSpotlight.map((cell) => (
-              <Cell key={cell.type === "place" ? `p-${cell.place.id}` : cell.act.id} cell={cell} />
-            ))}
-          </div>
-        ) : (
-          desktopOnlyBeforeSpotlight.map((cell) => (
+      {afterMustGo.length > 0 ? (
+        <div className={`${gridCols} mt-4 md:mt-8`}>
+          {afterMustGo.map((cell) => (
             <Cell key={cell.type === "place" ? `p-${cell.place.id}` : cell.act.id} cell={cell} />
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      ) : null}
 
       {showSpotlight && (
         <div className="mt-4 md:mt-8 -mx-4 md:mx-0">
@@ -289,18 +284,8 @@ export function ActivityGrid({
         </div>
       )}
 
-      {(trailing.length > 0 || (showSpotlight && desktopOnlyBeforeSpotlight.length > 0)) && (
+      {trailing.length > 0 && (
         <div className={`${gridCols} mt-4 md:mt-8`}>
-          {showSpotlight && (
-            <div className="contents md:hidden">
-              {desktopOnlyBeforeSpotlight.map((cell) => (
-                <Cell
-                  key={cell.type === "place" ? `p-${cell.place.id}-m` : `${cell.act.id}-m`}
-                  cell={cell}
-                />
-              ))}
-            </div>
-          )}
           {trailing.map((cell) => (
             <Cell key={cell.type === "place" ? `p-${cell.place.id}` : cell.act.id} cell={cell} />
           ))}
