@@ -299,8 +299,8 @@ export function MobileSearch({
             : atTop
               ? "top-12 translate-y-0 pt-3 pb-1"
               : chromeHidden
-                ? "top-0 -translate-y-full pointer-events-none pt-2 pb-2"
-                : "top-0 translate-y-0 pt-2 pb-2 shadow-[0_12px_0_0_#fafafa]"
+                ? "top-0 -translate-y-full pointer-events-none pt-2 pb-1"
+                : "top-0 translate-y-0 pt-2 pb-1"
         }`}
       >
         <form
