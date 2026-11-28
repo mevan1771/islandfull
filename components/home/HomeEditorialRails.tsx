@@ -85,7 +85,7 @@ export function TopDestinationsRail() {
     <section className="py-4 md:py-6">
       <RailHeader title="Top destinations" href="/destinations" label="Explore" />
       <div className={railClass}>
-        {destinations.map((dest, index) => {
+        {destinations.map((dest) => {
           const guide = getDestinationGuide(dest.name)
           return (
             <Link
@@ -94,17 +94,25 @@ export function TopDestinationsRail() {
               prefetch
               className={cardClass}
             >
-              <div className="flex flex-col gap-2">
-                <RailPhoto src={dest.image} priority={index < 2} />
-                <div className="px-1 sm:px-0">
-                  <h3 className="text-xs sm:text-sm md:text-base font-semibold text-zinc-900 leading-tight">
-                    {dest.name}
-                  </h3>
-                  <p className="mt-1 flex items-center gap-1 text-xs sm:text-sm text-gray-500 truncate">
-                    <MapPin className="w-3 h-3 shrink-0" />
-                    {guide?.region || "Sri Lanka"}
-                  </p>
+              <div className="flex flex-col min-h-0">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-zinc-900 shadow-sm">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={dest.image}
+                    alt={dest.name}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                  <div className="absolute bottom-2 left-2 right-2 z-10">
+                    <span className="inline-block uppercase font-bold tracking-wider rounded-full px-2.5 py-1 text-[10px] bg-white/90 text-zinc-900 shadow-sm">
+                      {dest.name}
+                    </span>
+                  </div>
                 </div>
+                {guide ? (
+                  <p className="mt-1.5 px-0.5 text-[11px] md:text-xs font-medium text-zinc-800 truncate">
+                    {guide.region}
+                  </p>
+                ) : null}
               </div>
             </Link>
           )

@@ -105,18 +105,6 @@ export const DESTINATIONS: Destination[] = [
   },
 ]
 
-const HOMEPAGE_DESTINATION_IMAGES: Record<string, string> = {
-  Galle: "/images/destinations/galle.jpg",
-  Sigiriya: "/images/destinations/sigiriya.jpg",
-  Kandy: "/images/destinations/kandy.jpg",
-  Yala: "/images/destinations/yala.jpg",
-  Ella: "/images/destinations/ella.jpg",
-  Mirissa: "/images/destinations/mirissa.jpg",
-  "Arugam Bay": "/images/destinations/arugam_bay.jpg",
-  Trincomalee: "/images/destinations/trincomalee.jpg",
-  "Nuwara Eliya": "/images/destinations/nuwara_eliya.jpg",
-}
-
 const TOP_DESTINATION_NAMES = ["Galle", "Sigiriya", "Kandy", "Yala", "Ella", "Mirissa"]
 
 export function destinationSlug(name: string) {
@@ -126,10 +114,7 @@ export function destinationSlug(name: string) {
 export function getHomepageTopDestinations() {
   return TOP_DESTINATION_NAMES.map((name) => DESTINATIONS.find((item) => item.name === name)).filter(
     (item): item is Destination => Boolean(item)
-  ).map((item) => ({
-    ...item,
-    image: HOMEPAGE_DESTINATION_IMAGES[item.name] || item.image,
-  }))
+  )
 }
 
 export function destinationFromSlug(slug: string | null | undefined) {

@@ -248,6 +248,8 @@ export function ActivityGrid({
 
   return (
     <div>
+      {showDestinations ? <TopDestinationsRail /> : null}
+
       <div className={gridCols}>
         {showPlanTile ? <TransportPlanEntry /> : null}
         {leading.map((cell, index) => (
@@ -280,8 +282,6 @@ export function ActivityGrid({
           <SpotlightCarousel slides={spotlightSlides} embedded />
         </div>
       )}
-
-      {showDestinations ? <TopDestinationsRail /> : null}
 
       {(trailing.length > 0 || (showSpotlight && desktopOnlyBeforeSpotlight.length > 0)) && (
         <div className={`${gridCols} mt-4 md:mt-8`}>
