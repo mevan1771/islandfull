@@ -73,12 +73,12 @@ export function TransportPlanClient() {
   const [days, setDays] = useState(1)
   const [requests, setRequests] = useState("")
   const [sheetY, setSheetY] = useState(0)
-  const [sheetSnap, setSheetSnap] = useState<"open" | "peek">("open")
+  const [sheetSnap, setSheetSnap] = useState<"open" | "peek">("peek")
   const [sheetDragging, setSheetDragging] = useState(false)
   const sheetRef = useRef<HTMLElement>(null)
   const dragRef = useRef<{ pointer: number; startY: number; startOffset: number; max: number; moved: boolean } | null>(null)
   const sheetYRef = useRef(0)
-  const sheetSnapRef = useRef<"open" | "peek">("open")
+  const sheetSnapRef = useRef<"open" | "peek">("peek")
   const skipSheetClick = useRef(false)
   sheetYRef.current = sheetY
   sheetSnapRef.current = sheetSnap
@@ -577,12 +577,15 @@ export function TransportPlanClient() {
   return (
     <div className="w-full bg-zinc-50 max-lg:h-[calc(100dvh-4rem)] max-lg:overflow-hidden lg:min-h-screen">
       {calendar}
-      <div className="relative max-lg:h-full lg:mx-auto lg:grid lg:h-[calc(100dvh-4.25rem)] lg:max-w-[1800px] lg:grid-cols-2 lg:gap-5 lg:px-5 lg:py-4">
+      <div className="relative max-lg:h-full lg:mx-auto lg:grid lg:h-[calc(100dvh-5rem)] lg:max-w-[1800px] lg:grid-cols-2 lg:gap-5 lg:px-5 lg:py-4">
         <div className="max-lg:absolute max-lg:inset-0 lg:order-2 lg:h-full">{mapBlock}</div>
         <section
           ref={sheetRef}
-          className={`relative z-10 flex min-h-0 flex-col overflow-hidden rounded-t-[1.75rem] bg-white px-4 shadow-[0_-8px_30px_rgba(0,0,0,0.18)] max-lg:absolute max-lg:inset-x-0 max-lg:h-[min(58dvh,34rem)] lg:order-1 lg:mt-0 lg:h-full lg:rounded-[1.75rem] lg:border lg:border-zinc-100 lg:p-5 lg:pb-5 lg:shadow-[0_12px_40px_rgba(15,15,15,0.06)] ${sheetDragging ? "" : "max-lg:transition-transform max-lg:duration-300 max-lg:ease-[cubic-bezier(0.22,1,0.36,1)]"} ${ready ? "pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] max-lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]" : "pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] max-lg:bottom-0"}`}
-          style={{ transform: sheetY ? `translate3d(0, ${sheetY}px, 0)` : undefined }}
+          className={`relative z-10 flex min-h-0 flex-col overflow-hidden rounded-t-[1.75rem] bg-white px-4 shadow-[0_-8px_30px_rgba(0,0,0,0.18)] max-lg:absolute max-lg:inset-x-0 max-lg:h-[min(58dvh,34rem)] max-lg:[transform:translate3d(0,var(--sheet-y),0)] lg:order-1 lg:mt-0 lg:h-full lg:rounded-[1.75rem] lg:border lg:border-zinc-100 lg:p-5 lg:pb-5 lg:shadow-[0_12px_40px_rgba(15,15,15,0.06)] lg:[transform:none] ${sheetDragging ? "" : "max-lg:transition-transform max-lg:duration-300 max-lg:ease-[cubic-bezier(0.22,1,0.36,1)]"} ${ready ? "pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] max-lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]" : "pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] max-lg:bottom-0"}`}
+          style={{
+            ["--sheet-y" as string]:
+              sheetSnap === "peek" && !sheetDragging && sheetY === 0 ? "calc(100% - 6rem)" : `${sheetY}px`,
+          }}
         >
           <button
             id="plan-sheet-handle"
@@ -598,9 +601,9 @@ export function TransportPlanClient() {
             <span className="mx-auto block h-[5px] w-12 rounded-full bg-zinc-400/80" />
             {peeking ? (
               <div className="mt-3 flex items-center gap-3">
-                <div className="flex shrink-0 items-center pl-0.5">
-                  {peekStops.length ? (
-                    peekStops.map((stop, index) => (
+                {peekStops.length ? (
+                  <div className="flex shrink-0 items-center pl-0.5">
+                    {peekStops.map((stop, index) => (
                       <span
                         key={`${stop.id}-${index}`}
                         className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-white bg-zinc-200 shadow-sm"
@@ -611,11 +614,9 @@ export function TransportPlanClient() {
                           <img src={stop.image} alt="" className="h-full w-full object-cover" />
                         ) : null}
                       </span>
-                    ))
-                  ) : (
-                    <span className="h-11 w-11 rounded-full bg-[#FFF8E1] ring-2 ring-white" />
-                  )}
-                </div>
+                    ))}
+                  </div>
+                ) : null}
                 <div className="min-w-0 flex-1 text-left">
                   <p className="truncate text-base font-bold text-zinc-900">
                     {stops.length ? `${stops.length} stop${stops.length === 1 ? "" : "s"} · ${km} km` : "Plan your route"}

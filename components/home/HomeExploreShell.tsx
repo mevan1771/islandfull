@@ -98,7 +98,7 @@ export function HomeExploreShell({
 
   return (
     <div
-      className={`min-w-0 w-full ${open ? "lg:flex lg:h-[calc(100dvh-4.25rem)] lg:min-h-0 lg:overflow-hidden" : ""}`}
+      className={`min-w-0 w-full ${open ? "lg:flex lg:h-[calc(100dvh-5rem)] lg:min-h-0 lg:overflow-hidden" : ""}`}
       data-explore-map={open ? "open" : "closed"}
     >
       <div
