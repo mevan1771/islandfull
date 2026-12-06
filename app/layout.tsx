@@ -127,7 +127,7 @@ export default function RootLayout({
             <SiteHeader />
           </Suspense>
 
-          <main className="relative z-[1] min-w-0 max-w-full flex-1 flex flex-col bg-transparent">
+          <main className="min-w-0 max-w-full flex-1 flex flex-col">
             {children}
           </main>
         </SmoothScrollProvider>

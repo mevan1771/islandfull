@@ -66,7 +66,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
       categories={[...categoryMap.tour, ...categoryMap.transport, ...categoryMap.hotel]}
       vertical={currentVertical}
     >
-    <div className="min-w-0 max-w-full pb-4 sm:pb-8 [overflow-anchor:none]" data-home-page>
+    <div className="min-w-0 max-w-full pb-4 sm:pb-8 [overflow-anchor:none] bg-[linear-gradient(180deg,#ffffff_0%,#e9e9e9_38%,#d4d4d4_100%)]" data-home-page>
       <HeaderThemeSetter useDarkTextDesktop useDarkTextMobile />
       <HomeScrollRestore listingKey={`${currentVertical}:${currentCategory}:${params.location || ""}:${params.sort || ""}`} />
 
