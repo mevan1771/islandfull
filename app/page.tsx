@@ -57,13 +57,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
     getHomepageMapListings(),
   ]);
   const dynamicCategories = categoryMap[currentVertical];
-  const mapTours = toMapTours(mapRows);
+  const mapTours = toMapTours(mapRows).filter((item) => item.category_type === currentVertical);
 
   return (
     <Suspense fallback={null}>
     <HomeExploreShell
       mapTours={mapTours}
-      categories={[...categoryMap.tour, ...categoryMap.transport, ...categoryMap.hotel]}
+      categories={dynamicCategories}
       vertical={currentVertical}
     >
     <div className="min-w-0 max-w-full pb-4 sm:pb-8 [overflow-anchor:none]" data-home-page>

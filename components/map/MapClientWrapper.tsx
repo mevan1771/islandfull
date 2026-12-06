@@ -12,6 +12,7 @@ interface MapClientWrapperProps {
     dynamicCategories?: any[]
     currentVertical?: string
     isDestinationMode?: boolean
+    lockVertical?: boolean
     compact?: boolean
     activeTourId?: string | null
     activeLocation?: { lat: number, lng: number, zoom?: number, bounds?: [[number, number], [number, number]] } | null
@@ -22,7 +23,7 @@ interface MapClientWrapperProps {
     onVerticalChange?: (vertical: string) => void
 }
 
-export function MapClientWrapper({ tours, dynamicCategories = [], currentVertical = "all", isDestinationMode = false, compact = false, embed = false, activeTourId = null, activeLocation = null, resizeToken, onTourSelect, captureWheel = true, onVerticalChange }: MapClientWrapperProps) {
+export function MapClientWrapper({ tours, dynamicCategories = [], currentVertical = "all", isDestinationMode = false, lockVertical = false, compact = false, embed = false, activeTourId = null, activeLocation = null, resizeToken, onTourSelect, captureWheel = true, onVerticalChange }: MapClientWrapperProps) {
     const rootRef = useRef<HTMLDivElement>(null)
     const mapRef = useRef<MapboxMap | null>(null)
     const lastCompactTarget = useRef("")
@@ -146,6 +147,7 @@ export function MapClientWrapper({ tours, dynamicCategories = [], currentVertica
                 dynamicCategories={dynamicCategories}
                 currentVertical={currentVertical}
                 isDestinationMode={isDestinationMode}
+                lockVertical={lockVertical}
                 compact={compact}
                 embed={embed}
                 activeTourId={activeTourId}

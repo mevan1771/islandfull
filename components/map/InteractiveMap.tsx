@@ -38,6 +38,7 @@ interface InteractiveMapProps {
   dynamicCategories?: any[]
   currentVertical?: string
   isDestinationMode?: boolean
+  lockVertical?: boolean
   compact?: boolean
   embed?: boolean
   activeTourId?: string | null
@@ -56,7 +57,7 @@ interface MarkerRef {
   coords: { lat: number, lng: number }
 }
 
-export function InteractiveMap({ tours, dynamicCategories = [], currentVertical = 'all', isDestinationMode = false, compact = false, embed = false, activeTourId = null, onTourSelect, onMapReady, onVerticalChange }: InteractiveMapProps) {
+export function InteractiveMap({ tours, dynamicCategories = [], currentVertical = 'all', isDestinationMode = false, lockVertical = false, compact = false, embed = false, activeTourId = null, onTourSelect, onMapReady, onVerticalChange }: InteractiveMapProps) {
   const router = useRouter()
   const mapContainer = useRef<HTMLDivElement>(null)
   const mapInstance = useRef<mapboxgl.Map | null>(null)
@@ -72,6 +73,11 @@ export function InteractiveMap({ tours, dynamicCategories = [], currentVertical 
   const [mapReady, setMapReady] = useState(false)
   const { favorites } = useFavorites()
   const vertical = isDestinationMode ? destinationVertical : currentVertical
+
+  useEffect(() => {
+    setActiveCategory("all")
+    setSelectedTour(null)
+  }, [currentVertical])
   const barCategories = isDestinationMode
     ? dynamicCategories.filter((category) => category.category_type === destinationVertical)
     : dynamicCategories
@@ -235,10 +241,11 @@ export function InteractiveMap({ tours, dynamicCategories = [], currentVertical 
     Object.values(markersRef.current).forEach(({ el, tour }) => {
       // Filter logic (using slugs, favorites, and destination verticals)
       let isVisible = true
-      if (isDestinationMode && destinationVertical !== "all") {
+      const pinVertical = isDestinationMode ? destinationVertical : currentVertical
+      if (pinVertical && pinVertical !== "all") {
         isVisible =
-          tour.category_type === destinationVertical ||
-          (destinationVertical === "tour" && tour.category_type === "place")
+          tour.category_type === pinVertical ||
+          (pinVertical === "tour" && tour.category_type === "place")
       }
       if (isVisible) {
         if (activeCategory === "all") {
@@ -282,7 +289,7 @@ export function InteractiveMap({ tours, dynamicCategories = [], currentVertical 
       `
       el.dataset.pinReady = "1"
     })
-  }, [activeCategory, selectedTour, favorites, isDestinationMode, destinationVertical, tours, mapReady, heroPinsOn, activeTourId, compact, embed])
+  }, [activeCategory, selectedTour, favorites, isDestinationMode, destinationVertical, currentVertical, tours, mapReady, heroPinsOn, activeTourId, compact, embed])
 
   if (!MAPBOX_TOKEN) {
     return (
@@ -304,8 +311,10 @@ export function InteractiveMap({ tours, dynamicCategories = [], currentVertical 
           onCategoryChange={setActiveCategory}
           isTourSelected={!!selectedTour}
           dynamicCategories={barCategories}
-          currentVertical={vertical}
+          currentVertical={lockVertical ? currentVertical : vertical}
+          lockVertical={lockVertical}
           onVerticalChange={(v) => {
+            if (lockVertical) return
             if (isDestinationMode || embed) {
               setDestinationVertical(v === "back" ? "all" : v)
               setActiveCategory("all")

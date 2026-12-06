@@ -9,6 +9,7 @@ interface MapFilterBarProps {
   dynamicCategories?: any[]
   currentVertical: string
   onVerticalChange: (v: string) => void
+  lockVertical?: boolean
 }
 
 export function MapFilterBar({
@@ -18,9 +19,16 @@ export function MapFilterBar({
   dynamicCategories = [],
   currentVertical,
   onVerticalChange,
+  lockVertical = false,
 }: MapFilterBarProps) {
   const CATEGORIES: { id: string; name: string; icon?: any; isVertical?: boolean }[] =
-    currentVertical === "all"
+    lockVertical
+      ? [
+          { id: "all", name: "All", icon: Compass },
+          { id: "saved", name: "", icon: Heart },
+          ...dynamicCategories.map((c) => ({ id: c.slug, name: c.name })),
+        ]
+      : currentVertical === "all"
       ? [
           { id: "all", name: "All", icon: Compass },
           { id: "saved", name: "", icon: Heart },

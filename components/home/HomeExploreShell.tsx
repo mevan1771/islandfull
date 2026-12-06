@@ -23,7 +23,14 @@ export function HomeExploreShell({
   const [focusedId, setFocusedId] = useState<string | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
-  const pins = useMemo(() => mapTours, [mapTours])
+  const pins = useMemo(
+    () => mapTours.filter((item) => (item.category_type || "tour") === vertical),
+    [mapTours, vertical]
+  )
+  const verticalCategories = useMemo(
+    () => categories.filter((category) => !category.category_type || category.category_type === vertical),
+    [categories, vertical]
+  )
 
   useEffect(() => {
     if (open) setMounted(true)
@@ -124,9 +131,9 @@ export function HomeExploreShell({
           {mounted ? (
             <MapClientWrapper
               tours={pins}
-              dynamicCategories={categories}
-              currentVertical="all"
-              isDestinationMode
+              dynamicCategories={verticalCategories}
+              currentVertical={vertical}
+              lockVertical
               embed
               captureWheel={false}
               activeTourId={focusedId}

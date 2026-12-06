@@ -46,13 +46,13 @@ export default async function TransportMarketplacePage({
     getHomepageMapListings(),
   ])
   const dynamicCategories = categoryMap.transport
-  const mapTours = toMapTours(mapRows)
+  const mapTours = toMapTours(mapRows).filter((item) => item.category_type === "transport")
 
   return (
     <Suspense fallback={null}>
     <HomeExploreShell
       mapTours={mapTours}
-      categories={[...categoryMap.tour, ...categoryMap.transport, ...categoryMap.hotel]}
+      categories={dynamicCategories}
       vertical="transport"
     >
     <div className="min-w-0 max-w-full pb-28 sm:pb-24 [overflow-anchor:none]" data-home-page>
