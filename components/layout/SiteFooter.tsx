@@ -1,10 +1,11 @@
 import Link from "next/link"
 import { Globe } from "lucide-react"
+import { PAGE_SHELL } from "@/lib/page-shell"
 
 export default function SiteFooter() {
   return (
     <footer className="bg-[#F7F7F7] border-t border-[#EBEBEB] pt-7 md:pt-16 pb-6 md:pb-8">
-      <div className="max-w-7xl mx-auto px-4 md:px-8">
+      <div className={PAGE_SHELL}>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-y-4 md:gap-y-10 gap-x-4 md:gap-8 mb-6 md:mb-12 [&>*]:min-w-0">
           {/* Column 1: Brand & Mission */}
           <div className="col-span-2 md:col-span-1 space-y-1.5 md:space-y-4 mb-1 md:mb-0">

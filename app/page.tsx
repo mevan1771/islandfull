@@ -13,6 +13,7 @@ import { HOMEPAGE_PAGE_SIZE, publicVertical } from "@/lib/homepage-feed"
 import type { SpotlightConfig } from "@/components/admin/SpotlightClient"
 import type { Metadata } from "next"
 import { pageMeta } from "@/lib/seo"
+import { PAGE_SHELL } from "@/lib/page-shell"
 
 export const revalidate = 60
 
@@ -88,8 +89,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
       </Suspense>
       </div>
 
-      <section id="activity-grid-container" className="bg-white px-4 pt-5 pb-4 md:pt-6 md:pb-8 max-md:scroll-mt-[4.75rem]">
-        <div className="max-w-7xl mx-auto">
+      <section id="activity-grid-container" className="bg-white pt-5 pb-4 md:pt-6 md:pb-8 max-md:scroll-mt-[4.75rem]">
+        <div className={PAGE_SHELL}>
         <Suspense fallback={<ActivitySkeleton />}>
           <ActivityGridServer
             searchParams={params}

@@ -21,6 +21,7 @@ import { UserNavMenu } from "@/components/layout/UserNavMenu"
 import { publicVertical } from "@/lib/homepage-feed"
 import { useHomeBrowseStore } from "@/store/useHomeBrowseStore"
 import { useExploreMapStore } from "@/store/useExploreMapStore"
+import { PAGE_SHELL } from "@/lib/page-shell"
 
 export default function SiteHeader() {
     const pathname = usePathname()
@@ -156,7 +157,7 @@ export default function SiteHeader() {
     return (
         <>
         <header className={headerClasses}>
-            <div className="max-w-7xl mx-auto px-4 flex min-w-0 items-center justify-between pointer-events-auto w-full h-14 md:h-full">
+            <div className={`${PAGE_SHELL} flex min-w-0 items-center justify-between pointer-events-auto h-14 md:h-full`}>
                 <div className="flex items-center gap-3">
                     {exploreMapOpen && (
                         <button

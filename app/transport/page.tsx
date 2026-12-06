@@ -13,6 +13,7 @@ import { toMapTours } from "@/lib/map-listings"
 import { fetchHomepageActivities } from "@/app/actions/homepage-activities"
 import { HOMEPAGE_PAGE_SIZE } from "@/lib/homepage-feed"
 import { pageMeta, breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from "@/lib/seo"
+import { PAGE_SHELL } from "@/lib/page-shell"
 import { TRANSPORT_FAQS } from "@/lib/transport-seo"
 import type { SpotlightConfig } from "@/components/admin/SpotlightClient"
 
@@ -85,8 +86,8 @@ export default async function TransportMarketplacePage({
       </Suspense>
       </div>
 
-      <section id="activity-grid-container" className="bg-white px-4 pt-5 pb-4 md:pt-6 md:pb-8 max-md:scroll-mt-[4.75rem]">
-        <div className="max-w-7xl mx-auto">
+      <section id="activity-grid-container" className="bg-white pt-5 pb-4 md:pt-6 md:pb-8 max-md:scroll-mt-[4.75rem]">
+        <div className={PAGE_SHELL}>
         <Suspense fallback={<TransportGridSkeleton />}>
           <TransportGrid
             searchParams={params}
@@ -99,8 +100,8 @@ export default async function TransportMarketplacePage({
         </div>
       </section>
 
-      <section className="bg-white px-4 pb-10">
-        <div className="max-w-7xl mx-auto">
+      <section className="bg-white pb-10">
+        <div className={PAGE_SHELL}>
         <div className="rounded-2xl border border-zinc-200 bg-white px-4 py-4 md:px-5">
           <p className="text-sm font-semibold text-zinc-900">Need a custom route?</p>
           <p className="mt-1 text-sm text-zinc-600">
