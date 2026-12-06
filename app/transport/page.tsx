@@ -8,7 +8,6 @@ import { HomeScrollRestore } from "@/components/home/HomeScrollRestore"
 import { HeaderThemeSetter } from "@/components/layout/HeaderThemeSetter"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { HomeExploreShell } from "@/components/home/HomeExploreShell"
-import { HomeSearchChrome } from "@/components/home/HomeSearchChrome"
 import { getFeaturedSpotlight, getHomepageCategoryMap, getHomepageMapListings } from "@/lib/homepage-hero"
 import { toMapTours } from "@/lib/map-listings"
 import { fetchHomepageActivities } from "@/app/actions/homepage-activities"
@@ -76,7 +75,7 @@ export default async function TransportMarketplacePage({
       />
       <HomeScrollRestore listingKey={`transport:${currentCategory}:${params.location || ""}:${params.sort || ""}`} />
 
-      <HomeSearchChrome>
+      <div className="bg-[#F2F2F2] border-b border-[#EBEBEB]">
       <Suspense fallback={null}>
         <MobileSearch dynamicCategories={dynamicCategories} categoryMap={categoryMap} />
       </Suspense>
@@ -84,9 +83,9 @@ export default async function TransportMarketplacePage({
       <Suspense fallback={null}>
         <HomeFilters dynamicCategories={dynamicCategories} categoryMap={categoryMap} />
       </Suspense>
-      </HomeSearchChrome>
+      </div>
 
-      <section id="activity-grid-container" className="bg-white px-4 pt-3 pb-4 md:pt-4 md:pb-8 max-md:scroll-mt-[4.75rem]">
+      <section id="activity-grid-container" className="bg-white px-4 pt-5 pb-4 md:pt-6 md:pb-8 max-md:scroll-mt-[4.75rem]">
         <div className="max-w-7xl mx-auto">
         <Suspense fallback={<TransportGridSkeleton />}>
           <TransportGrid

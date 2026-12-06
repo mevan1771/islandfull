@@ -209,7 +209,7 @@ export function HomeFilters({
         </div>
       </div>
 
-      <div className="hidden sm:block max-w-7xl mx-auto px-4 pt-6 pb-1 text-zinc-900">
+      <div className="hidden sm:block max-w-7xl mx-auto px-4 pt-6 mb-2 text-zinc-900">
         <div className="flex items-center min-w-0">
           <HomeCategoryChips dynamicCategories={dynamicCategories} />
         </div>
