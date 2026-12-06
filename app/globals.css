@@ -93,7 +93,7 @@
 
 @layer base {
   :root {
-    --background: #f7f7f7;
+    --background: #ffffff;
     --foreground: #09090b;
     --rdp-accent-color: #f43f5e; /* Tailwind rose-500 */
   }
@@ -141,7 +141,7 @@ footer + footer {
 
 body {
   color: var(--foreground);
-  background-color: #f7f7f7;
+  background-color: #ffffff;
   overflow: visible;
   overscroll-behavior-x: none;
 }

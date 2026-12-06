@@ -55,7 +55,7 @@ export default async function TransportMarketplacePage({
       categories={[...categoryMap.tour, ...categoryMap.transport, ...categoryMap.hotel]}
       vertical="transport"
     >
-    <div className="min-w-0 max-w-full pb-28 sm:pb-24 [overflow-anchor:none] bg-[linear-gradient(180deg,#ffffff_0%,#e9e9e9_38%,#d4d4d4_100%)]" data-home-page>
+    <div className="min-w-0 max-w-full pb-28 sm:pb-24 [overflow-anchor:none]" data-home-page>
       <HeaderThemeSetter useDarkTextDesktop useDarkTextMobile />
       <JsonLd
         data={[
