@@ -120,6 +120,11 @@ html.explore-map-open body {
   overflow: hidden !important;
 }
 
+[data-explore-map="open"] .home-search-chrome {
+  background-color: #ffffff;
+  border-bottom-color: #ebebeb;
+}
+
 @media (max-width: 1023px) {
   html,
   body {

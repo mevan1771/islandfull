@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useRef, useState } from "react"
 import { Compass, Heart, ArrowLeft } from "lucide-react"
 
 interface MapFilterBarProps {
@@ -41,40 +42,82 @@ export function MapFilterBar({
           ...dynamicCategories.map((c) => ({ id: c.slug, name: c.name })),
         ]
 
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const [peek, setPeek] = useState({ left: false, right: false })
+
+  useEffect(() => {
+    const el = scrollerRef.current
+    if (!el) return
+    const update = () => {
+      setPeek({
+        left: el.scrollLeft > 6,
+        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 6,
+      })
+    }
+    const onWheel = (event: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth + 4) return
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
+      el.scrollLeft += event.deltaY
+      event.preventDefault()
+    }
+    update()
+    el.addEventListener("wheel", onWheel, { passive: false })
+    el.addEventListener("scroll", update, { passive: true })
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => {
+      el.removeEventListener("wheel", onWheel)
+      el.removeEventListener("scroll", update)
+      ro.disconnect()
+    }
+  }, [CATEGORIES.length])
+
   return (
     <div
-      className={`absolute left-3 right-3 z-40 transition-all duration-500 ease-out bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:bottom-8 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-max md:max-w-2xl ${
+      className={`absolute z-40 left-1/2 -translate-x-1/2 w-[min(calc(100%-1.25rem),20.5rem)] bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:bottom-5 transition-all duration-500 ease-out ${
         isTourSelected ? "translate-y-[150%] opacity-0 pointer-events-none" : "translate-y-0 opacity-100 pointer-events-auto"
       }`}
     >
-      <div className="flex items-center justify-between md:justify-start w-full md:w-auto gap-0 md:gap-1 overflow-x-auto bg-white/95 backdrop-blur-md p-1 rounded-full shadow-lg hide-scrollbar">
-        {CATEGORIES.map((cat) => {
-          const isActive = !cat.isVertical && activeCategory === cat.id
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => {
-                if (cat.isVertical) {
-                  onVerticalChange(cat.id === "back" ? "all" : cat.id)
-                } else {
-                  onCategoryChange(cat.id)
-                }
-              }}
-              className={`flex items-center justify-center gap-1 px-2.5 md:px-4 py-1.5 rounded-full text-[13px] md:text-sm font-semibold transition-colors flex-shrink-0 touch-manipulation
+      <div className="relative overflow-hidden rounded-full bg-white/95 backdrop-blur-md shadow-lg p-1">
+        {peek.left ? (
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 rounded-l-full bg-gradient-to-r from-white to-transparent" />
+        ) : null}
+        {peek.right ? (
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 rounded-r-full bg-gradient-to-l from-white to-transparent" />
+        ) : null}
+        <div
+          ref={scrollerRef}
+          data-lenis-prevent
+          className="flex w-full items-center gap-0.5 overflow-x-auto overscroll-x-contain snap-x snap-mandatory hide-scrollbar"
+        >
+          {CATEGORIES.map((cat) => {
+            const isActive = !cat.isVertical && activeCategory === cat.id
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => {
+                  if (cat.isVertical) {
+                    onVerticalChange(cat.id === "back" ? "all" : cat.id)
+                  } else {
+                    onCategoryChange(cat.id)
+                  }
+                }}
+                className={`flex shrink-0 snap-start items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors touch-manipulation
                 ${
                   isActive
                     ? "bg-zinc-900 text-white shadow-md"
-                    : "bg-transparent text-zinc-600 active:bg-zinc-200 hover:bg-zinc-100 hover:text-zinc-900"
+                    : "bg-transparent text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
                 }`}
-            >
-              {cat.icon ? (
-                <cat.icon className={`w-4 h-4 ${cat.id === "saved" && isActive ? "text-rose-500 fill-rose-500" : ""}`} />
-              ) : null}
-              {cat.name ? <span>{cat.name}</span> : null}
-            </button>
-          )
-        })}
+              >
+                {cat.icon ? (
+                  <cat.icon className={`w-4 h-4 ${cat.id === "saved" && isActive ? "text-rose-500 fill-rose-500" : ""}`} />
+                ) : null}
+                {cat.name ? <span className="whitespace-nowrap">{cat.name}</span> : null}
+              </button>
+            )
+          })}
+        </div>
       </div>
     </div>
   )

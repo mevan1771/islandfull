@@ -6,6 +6,7 @@ import { ALL_CATEGORY_ICON, SAVED_CATEGORY_ICON, resolveCategoryIcon } from "@/l
 import { jumpHomeScroll } from "@/lib/home-scroll"
 import { listingsHref, verticalFromLocation } from "@/lib/listing-path"
 import { useHomeBrowseCategories, useHomeBrowseStore } from "@/store/useHomeBrowseStore"
+import { useExploreMapStore } from "@/store/useExploreMapStore"
 import type { HomepageCategory } from "@/lib/homepage-feed"
 
 type Chip = {
@@ -63,28 +64,56 @@ export function HomeCategoryChips({
     jumpHomeScroll(y)
   }
 
-  const iconBox = compact ? "h-10 w-10" : "h-11 w-11 md:h-16 md:w-16 xl:h-20 xl:w-20"
+  const mapOpen = useExploreMapStore((s) => s.open)
+  const tight = compact || mapOpen
+  const iconBox = tight ? "h-10 w-10 md:h-12 md:w-12" : "h-11 w-11 md:h-16 md:w-16 xl:h-20 xl:w-20"
   const scrollerRef = useRef<HTMLDivElement>(null)
   const drag = useRef({ active: false, moved: false, x: 0, left: 0 })
+  const [peek, setPeek] = useState({ left: false, right: false })
 
   useEffect(() => {
     const el = scrollerRef.current
     if (!el) return
+    const update = () => {
+      setPeek({
+        left: el.scrollLeft > 6,
+        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 6,
+      })
+    }
     const onWheel = (event: WheelEvent) => {
       if (el.scrollWidth <= el.clientWidth + 4) return
       if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
       el.scrollLeft += event.deltaY
       event.preventDefault()
     }
+    update()
     el.addEventListener("wheel", onWheel, { passive: false })
-    return () => el.removeEventListener("wheel", onWheel)
-  }, [categories.length])
+    el.addEventListener("scroll", update, { passive: true })
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => {
+      el.removeEventListener("wheel", onWheel)
+      el.removeEventListener("scroll", update)
+      ro.disconnect()
+    }
+  }, [categories.length, mapOpen])
 
   return (
+    <div className="relative min-w-0">
+      {peek.left ? (
+        <div
+          className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r to-transparent ${mapOpen ? "from-white" : "from-[#F2F2F2]"}`}
+        />
+      ) : null}
+      {peek.right ? (
+        <div
+          className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l to-transparent ${mapOpen ? "from-white" : "from-[#F2F2F2]"}`}
+        />
+      ) : null}
     <div
       ref={scrollerRef}
       data-lenis-prevent
-      className="flex w-full min-w-0 max-w-full overflow-x-auto flex-nowrap items-end gap-1 sm:gap-2 md:gap-1 lg:justify-between cursor-grab active:cursor-grabbing [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+      className="flex w-full min-w-0 overflow-x-auto flex-nowrap items-end gap-2 md:gap-3 snap-x snap-mandatory cursor-grab active:cursor-grabbing hide-scrollbar"
       onPointerDown={(event) => {
         const el = scrollerRef.current
         if (!el || event.pointerType === "touch") return
@@ -130,7 +159,7 @@ export function HomeCategoryChips({
               }
               goToCategory(cat.id)
             }}
-            className="flex flex-col items-center justify-end shrink-0 min-w-[3.4rem] md:min-w-0 md:flex-1 px-1 cursor-pointer touch-manipulation select-none active:scale-90 transition-transform duration-75"
+            className="flex flex-col items-center justify-end shrink-0 snap-start min-w-[3.5rem] px-1 cursor-pointer touch-manipulation select-none active:scale-90 transition-transform duration-75"
           >
             <span className={`flex ${iconBox} items-center justify-center ${current ? "scale-105 md:scale-110" : ""}`}>
               {cat.iconSrc ? (
@@ -156,6 +185,7 @@ export function HomeCategoryChips({
           </button>
         )
       })}
+    </div>
     </div>
   )
 }

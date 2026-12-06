@@ -122,7 +122,7 @@ export function HomeExploreShell({
       <aside
         className={`${
           open
-            ? "fixed inset-x-0 top-14 bottom-0 z-40 bg-zinc-900 lg:static lg:inset-auto lg:top-auto lg:bottom-auto lg:z-auto lg:w-[36%] lg:h-full lg:bg-transparent lg:p-3 lg:pr-4 lg:pb-4"
+            ? "fixed inset-x-0 top-14 bottom-0 z-40 bg-zinc-900 lg:static lg:inset-auto lg:top-auto lg:bottom-auto lg:z-auto lg:w-[36%] lg:h-full lg:bg-white lg:py-3 lg:pr-3 lg:pl-0"
             : "hidden lg:block lg:w-0 lg:pointer-events-none"
         }`}
         aria-hidden={!open}

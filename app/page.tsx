@@ -79,7 +79,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
       <HeaderThemeSetter useDarkTextDesktop useDarkTextMobile />
       <HomeScrollRestore listingKey={`${currentVertical}:${currentCategory}:${params.location || ""}:${params.sort || ""}`} />
 
-      <div className="bg-[#F2F2F2] border-b border-[#EBEBEB]">
+      <div className="home-search-chrome bg-[#F2F2F2] border-b border-[#EBEBEB]">
       <Suspense fallback={null}>
         <MobileSearch dynamicCategories={dynamicCategories} categoryMap={categoryMap} />
       </Suspense>
