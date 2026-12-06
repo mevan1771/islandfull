@@ -22,7 +22,7 @@ export function ConditionalFooter() {
   }
 
   return (
-    <div className={pathname === "/destinations" || pathname === "/" ? "pb-20 sm:pb-0" : undefined}>
+    <div className={`relative z-[1] ${pathname === "/destinations" || pathname === "/" ? "pb-20 sm:pb-0" : ""}`}>
       <SiteFooter />
     </div>
   )

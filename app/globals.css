@@ -111,6 +111,7 @@ html {
   overscroll-behavior-x: none;
   overscroll-behavior-y: auto;
   scroll-behavior: auto;
+  background-color: #e8e8e8;
 }
 
 html.splash-lock,
@@ -141,11 +142,18 @@ footer + footer {
 
 body {
   color: var(--foreground);
-  background-color: #f7f7f7;
-  background-image: linear-gradient(180deg, #ffffff 0%, #ffffff 16rem, #f7f7f7 22rem);
-  background-repeat: no-repeat;
+  background-color: transparent;
   overflow: visible;
   overscroll-behavior-x: none;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f4 42%, #e8e8e8 100%);
 }
 
 /* Force React Day Picker Chevrons to Rose-500 */
