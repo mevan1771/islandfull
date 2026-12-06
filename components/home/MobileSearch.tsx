@@ -321,7 +321,7 @@ export function MobileSearch({
         </form>
       </div>
 
-      <div id="home-browse" className={`sm:hidden relative z-10 min-w-0 overflow-x-auto pt-5 pb-2 ${mapOpen ? "hidden" : ""}`}>
+      <div id="home-browse" className={`sm:hidden relative z-10 min-w-0 overflow-x-auto pt-5 pb-1 ${mapOpen ? "hidden" : ""}`}>
         <div className="min-w-0 pl-3 pr-2">
           <HomeCategoryChips dynamicCategories={dynamicCategories} passive={stuck} />
         </div>
