@@ -75,7 +75,7 @@ export default async function TransportMarketplacePage({
       />
       <HomeScrollRestore listingKey={`transport:${currentCategory}:${params.location || ""}:${params.sort || ""}`} />
 
-      <div className="bg-[#F7F7F7] border-b border-[#EBEBEB]">
+      <div className="bg-[#F2F2F2] border-b border-[#EBEBEB]">
       <Suspense fallback={null}>
         <MobileSearch dynamicCategories={dynamicCategories} categoryMap={categoryMap} />
       </Suspense>

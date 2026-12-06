@@ -297,7 +297,7 @@ export function MobileSearch({
           mapOpen
             ? "hidden"
             : atTop
-              ? "top-14 translate-y-0 bg-[#F7F7F7] pt-3 pb-1"
+              ? "top-14 translate-y-0 bg-[#F2F2F2] pt-3 pb-1"
               : chromeHidden
                 ? "top-0 -translate-y-full pointer-events-none bg-transparent pt-2 pb-0"
                 : "top-0 translate-y-0 bg-transparent pt-2 pb-0 pointer-events-none"
