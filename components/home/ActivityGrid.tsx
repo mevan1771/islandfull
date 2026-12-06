@@ -136,7 +136,7 @@ export function ActivityGrid({
   const mapOpen = useExploreMapStore((s) => s.open)
   const gridCols = mapOpen
     ? "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3"
-    : "grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
+    : "grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4"
   const [items, setItems] = useState(activities)
   const [savedItems, setSavedItems] = useState<HomepageActivity[] | null>(null)
   const [isPending, startTransition] = useTransition()
@@ -241,8 +241,8 @@ export function ActivityGrid({
   }
 
   const planOffset = showPlanTile ? 1 : 0
-  const leadingCount = 8 - planOffset
-  const afterMustGoCount = 8
+  const leadingCount = columns * 2 - planOffset
+  const afterMustGoCount = columns * 2
   const leading = cells.slice(0, leadingCount)
   const afterMustGo = cells.slice(leadingCount, leadingCount + afterMustGoCount)
   const trailing = cells.slice(leadingCount + afterMustGoCount)
