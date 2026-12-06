@@ -70,6 +70,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
       <HeaderThemeSetter useDarkTextDesktop useDarkTextMobile />
       <HomeScrollRestore listingKey={`${currentVertical}:${currentCategory}:${params.location || ""}:${params.sort || ""}`} />
 
+      <div className="bg-white border-b border-[#EBEBEB]">
       <Suspense fallback={null}>
         <MobileSearch dynamicCategories={dynamicCategories} categoryMap={categoryMap} />
       </Suspense>
@@ -77,8 +78,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
       <Suspense fallback={null}>
         <HomeFilters dynamicCategories={dynamicCategories} categoryMap={categoryMap} />
       </Suspense>
+      </div>
 
-      <section id="activity-grid-container" className="max-w-7xl mx-auto px-4 pt-2 pb-4 md:pt-2 md:pb-8 max-md:scroll-mt-[4.75rem]">
+      <section id="activity-grid-container" className="bg-[#F7F7F7] px-4 pt-5 pb-4 md:pt-6 md:pb-8 max-md:scroll-mt-[4.75rem]">
+        <div className="max-w-7xl mx-auto">
         <Suspense fallback={<ActivitySkeleton />}>
           <ActivityGridServer
             searchParams={params}
@@ -86,6 +89,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
             spotlightSlides={Array.isArray(featuredSpotlight) ? featuredSpotlight : featuredSpotlight ? [featuredSpotlight] : null}
           />
         </Suspense>
+        </div>
       </section>
 
     </div>
