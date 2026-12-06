@@ -152,10 +152,12 @@ export function TopDestinationsRail() {
                 alt=""
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
               />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent px-2.5 pb-2 pt-8">
+                <p className="truncate text-xs md:text-sm font-semibold text-white drop-shadow-sm">
+                  {dest.name}
+                </p>
+              </div>
             </div>
-            <p className="mt-1.5 px-0.5 truncate text-xs md:text-sm font-semibold text-zinc-800 group-hover:text-rose-500 transition-colors">
-              {dest.name}
-            </p>
           </RailLink>
         ))}
       </div>
