@@ -104,7 +104,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="antialiased">
-      <body className={`${inter.className} min-h-screen min-w-0 max-w-full bg-[#F7F7F7] flex flex-col`}>
+      <body className={`${inter.className} min-h-screen min-w-0 max-w-full bg-white flex flex-col`}>
         <GoogleAnalytics />
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
         <ClerkProvider
@@ -127,7 +127,7 @@ export default function RootLayout({
             <SiteHeader />
           </Suspense>
 
-          <main className="min-w-0 max-w-full flex-1 flex flex-col bg-[#F7F7F7]">
+          <main className="min-w-0 max-w-full flex-1 flex flex-col bg-white">
             {children}
           </main>
         </SmoothScrollProvider>

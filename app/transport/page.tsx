@@ -75,7 +75,7 @@ export default async function TransportMarketplacePage({
       />
       <HomeScrollRestore listingKey={`transport:${currentCategory}:${params.location || ""}:${params.sort || ""}`} />
 
-      <div className="bg-white border-b border-[#EBEBEB]">
+      <div className="bg-[#F7F7F7] border-b border-[#EBEBEB]">
       <Suspense fallback={null}>
         <MobileSearch dynamicCategories={dynamicCategories} categoryMap={categoryMap} />
       </Suspense>
@@ -85,7 +85,7 @@ export default async function TransportMarketplacePage({
       </Suspense>
       </div>
 
-      <section id="activity-grid-container" className="bg-[#F7F7F7] px-4 pt-5 pb-4 md:pt-6 md:pb-8 max-md:scroll-mt-[4.75rem]">
+      <section id="activity-grid-container" className="bg-white px-4 pt-5 pb-4 md:pt-6 md:pb-8 max-md:scroll-mt-[4.75rem]">
         <div className="max-w-7xl mx-auto">
         <Suspense fallback={<TransportGridSkeleton />}>
           <TransportGrid
@@ -99,7 +99,7 @@ export default async function TransportMarketplacePage({
         </div>
       </section>
 
-      <section className="bg-[#F7F7F7] px-4 pb-10">
+      <section className="bg-white px-4 pb-10">
         <div className="max-w-7xl mx-auto">
         <div className="rounded-2xl border border-zinc-200 bg-white px-4 py-4 md:px-5">
           <p className="text-sm font-semibold text-zinc-900">Need a custom route?</p>
