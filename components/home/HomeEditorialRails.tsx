@@ -11,8 +11,8 @@ const editorialRailClass =
   "flex w-full min-w-0 gap-2.5 md:gap-4 overflow-x-auto hide-scrollbar snap-x snap-mandatory pb-1"
 const mustGoCardClass =
   "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-4rem)/5)] group"
-const destCardClass =
-  "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-5rem)/6)] group"
+const destChipClass =
+  "shrink-0 snap-start w-[calc((100%-1.5rem)/4)] md:w-24 group text-center"
 
 function RailHeader({
   title,
@@ -136,28 +136,26 @@ export function TopDestinationsRail() {
   if (!destinations.length) return null
 
   return (
-    <section className="pt-1 pb-1 md:pt-2 md:pb-1">
+    <section className="pt-1 pb-2 md:pt-2 md:pb-3">
       <RailHeader title="Top destinations" href="/destinations" label="See all" />
-      <div className={editorialRailClass}>
+      <div className={`${editorialRailClass} md:justify-between`}>
         {destinations.map((dest) => (
           <RailLink
             key={dest.id}
             href={`/destinations?dest=${destinationSlug(dest.name)}`}
-            className={destCardClass}
+            className={destChipClass}
           >
-            <div className="relative aspect-square overflow-hidden rounded-xl md:rounded-3xl bg-zinc-100 shadow-md">
+            <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-full bg-zinc-100 ring-2 ring-white shadow-md">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={dest.image}
-                alt={dest.name}
-                className="absolute inset-0 h-full w-full object-cover"
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
-              <div className="absolute bottom-2 left-2 right-2 z-10">
-                <span className="inline-block max-w-full truncate uppercase font-bold tracking-wider rounded-full px-2 py-1 text-[10px] bg-white/90 text-zinc-900 shadow-sm">
-                  {dest.name}
-                </span>
-              </div>
             </div>
+            <p className="mt-1.5 truncate text-[11px] md:text-xs font-semibold text-zinc-800 group-hover:text-rose-500 transition-colors">
+              {dest.name}
+            </p>
           </RailLink>
         ))}
       </div>
