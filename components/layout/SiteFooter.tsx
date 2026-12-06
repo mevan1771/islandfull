@@ -3,7 +3,7 @@ import { Globe } from "lucide-react"
 
 export default function SiteFooter() {
   return (
-    <footer className="bg-[#e8e8e8] border-t border-zinc-300/70 pt-7 md:pt-16 pb-6 md:pb-8">
+    <footer className="bg-[#e5e5e5] border-t border-zinc-300/80 pt-7 md:pt-16 pb-6 md:pb-8">
       <div className="max-w-7xl mx-auto px-4 md:px-8">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-y-4 md:gap-y-10 gap-x-4 md:gap-8 mb-6 md:mb-12 [&>*]:min-w-0">
           {/* Column 1: Brand & Mission */}
