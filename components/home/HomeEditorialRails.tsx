@@ -12,7 +12,7 @@ const editorialRailClass =
 const mustGoCardClass =
   "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-4rem)/5)] group"
 const destChipClass =
-  "shrink-0 snap-start w-[calc((100%-1.5rem)/4)] md:w-24 group text-center"
+  "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-5rem)/6)] group"
 
 function RailHeader({
   title,
@@ -138,22 +138,22 @@ export function TopDestinationsRail() {
   return (
     <section className="pt-1 pb-2 md:pt-2 md:pb-3">
       <RailHeader title="Top destinations" href="/destinations" label="See all" />
-      <div className={`${editorialRailClass} md:justify-between`}>
+      <div className={editorialRailClass}>
         {destinations.map((dest) => (
           <RailLink
             key={dest.id}
             href={`/destinations?dest=${destinationSlug(dest.name)}`}
             className={destChipClass}
           >
-            <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-full bg-zinc-100 ring-2 ring-white shadow-md">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-zinc-100 shadow-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={dest.image}
                 alt=""
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
               />
             </div>
-            <p className="mt-1.5 truncate text-[11px] md:text-xs font-semibold text-zinc-800 group-hover:text-rose-500 transition-colors">
+            <p className="mt-1.5 px-0.5 truncate text-xs md:text-sm font-semibold text-zinc-800 group-hover:text-rose-500 transition-colors">
               {dest.name}
             </p>
           </RailLink>
