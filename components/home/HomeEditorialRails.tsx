@@ -142,7 +142,7 @@ export function TopDestinationsRail() {
         {destinations.map((dest) => (
           <RailLink
             key={dest.id}
-            href={`/destinations?dest=${destinationSlug(dest.name)}`}
+            href={`/destinations/${destinationSlug(dest.name)}`}
             className={destChipClass}
           >
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-zinc-100 shadow-sm">

@@ -2,6 +2,7 @@ import { MetadataRoute } from "next"
 import { createClient } from "@supabase/supabase-js"
 import { SITE_URL } from "@/lib/seo"
 import { TRANSPORT_ROUTES } from "@/lib/transport-seo"
+import { DESTINATIONS, destinationSlug } from "@/lib/destinations"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -25,6 +26,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     })),
     { url: `${SITE_URL}/destinations`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    ...DESTINATIONS.map((dest) => ({
+      url: `${SITE_URL}/destinations/${destinationSlug(dest.name)}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    })),
     { url: `${SITE_URL}/map`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/help`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },

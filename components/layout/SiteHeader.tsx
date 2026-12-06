@@ -185,7 +185,7 @@ export default function SiteHeader() {
                                 try {
                                     const dest = sessionStorage.getItem("islandfull:return-dest")
                                     if (dest) {
-                                        router.push(`/destinations?dest=${dest}`)
+                                        router.push(`/destinations/${dest}`)
                                         return
                                     }
                                 } catch {

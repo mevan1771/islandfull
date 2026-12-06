@@ -10,6 +10,14 @@ import { ActivityGallery } from "@/components/activity/ActivityGallery"
 import { MobilePaddingSetter } from "@/components/activity/MobilePaddingSetter"
 import { ScrollToTop } from "@/components/activity/ScrollToTop"
 import { HotelStayWidget } from "@/components/hotel/HotelStayWidget"
+import { JsonLd } from "@/components/seo/JsonLd"
+import {
+  absUrl,
+  breadcrumbJsonLd,
+  listingProductJsonLd,
+  listingSearchDescription,
+  listingSearchTitle,
+} from "@/lib/seo"
 import type { Metadata } from "next"
 
 export const revalidate = 60
@@ -18,18 +26,28 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const hotel = await getPublishedHotel(slug)
   if (!hotel) return { title: "Hotel | IslandFull" }
-  const description = hotel.description
-    ? String(hotel.description).slice(0, 160)
-    : `Stay at ${hotel.title} in ${hotel.location || "Sri Lanka"}. Book with IslandFull.`
+  const fromPrice = (hotel.rooms || [])
+    .map((room: { nightly_rate_usd?: number }) => Number(room.nightly_rate_usd) || 0)
+    .filter((rate: number) => rate > 0)
+    .sort((a: number, b: number) => a - b)[0]
+  const title = listingSearchTitle(hotel.title, hotel.location, fromPrice)
+  const description = listingSearchDescription({
+    title: hotel.title,
+    location: hotel.location,
+    duration: "per night",
+    priceUsd: fromPrice,
+    description: hotel.description,
+  })
+  const url = absUrl(`/hotel/${slug}`)
   return {
-    title: { absolute: `${hotel.title} in ${hotel.location || "Sri Lanka"} | IslandFull` },
+    title: { absolute: title },
     description,
-    alternates: { canonical: `https://islandfull.com/hotel/${slug}` },
+    alternates: { canonical: url },
     openGraph: {
-      title: `${hotel.title} | IslandFull`,
+      title,
       description,
       images: hotel.cover_image_url ? [{ url: hotel.cover_image_url }] : undefined,
-      url: `https://islandfull.com/hotel/${slug}`,
+      url,
     },
   }
 }
@@ -52,6 +70,26 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
 
   return (
     <div className="bg-white min-h-screen [overflow-anchor:none]">
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Hotels", path: "/?vertical=hotel" },
+            { name: hotel.title, path: `/hotel/${slug}` },
+          ]),
+          listingProductJsonLd({
+            name: hotel.title,
+            description: hotel.description || `Stay at ${hotel.title} in ${hotel.location || "Sri Lanka"}.`,
+            path: `/hotel/${slug}`,
+            image: hotel.cover_image_url,
+            priceUsd: (hotel.rooms || [])
+              .map((room: { nightly_rate_usd?: number }) => Number(room.nightly_rate_usd) || 0)
+              .filter((rate: number) => rate > 0)
+              .sort((a: number, b: number) => a - b)[0],
+            location: hotel.location,
+          }),
+        ]}
+      />
       <ScrollToTop />
       <MobilePaddingSetter />
 

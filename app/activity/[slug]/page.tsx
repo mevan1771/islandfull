@@ -20,10 +20,17 @@ import { ActivityMetaBar } from "@/components/activity/ActivityMetaBar"
 import { InclusionBullets } from "@/components/activity/InclusionBullets"
 import { zipInclusionItems } from "@/lib/inclusions"
 import { DESTINATIONS, activityBelongsToDestination } from "@/lib/destinations"
-import { listingSearchDescription, listingSearchTitle } from "@/lib/seo"
+import { JsonLd } from "@/components/seo/JsonLd"
+import {
+    absUrl,
+    breadcrumbJsonLd,
+    listingProductJsonLd,
+    listingSearchDescription,
+    listingSearchTitle,
+} from "@/lib/seo"
 import { isLiveViewDay } from "@/lib/view-proof"
 
-import { Metadata, ResolvingMetadata } from 'next'
+import { Metadata } from 'next'
 
 export const revalidate = 60;
 
@@ -33,8 +40,7 @@ type Props = {
 }
 
 export async function generateMetadata(
-    { params }: Props,
-    parent: ResolvingMetadata
+    { params }: Props
 ): Promise<Metadata> {
     const { slug } = await params
 
@@ -43,7 +49,7 @@ export async function generateMetadata(
     try {
         const { data } = await supabase
             .from('activities')
-            .select('id, title, description, cover_image_url, location')
+            .select('id, title, description, cover_image_url, location, duration, price_usd, discount_price')
             .eq('slug', slug)
             .eq('status', 'published')
             .eq('is_paused_by_host', false)
@@ -61,21 +67,33 @@ export async function generateMetadata(
         }
     }
 
-    const title = listingSearchTitle(activity.title, activity.location)
-    const description = listingSearchDescription(
-        activity.description,
-        `Book ${activity.title} in ${activity.location || "Sri Lanka"} with a local IslandFull host.`
-    )
+    const title = listingSearchTitle(activity.title, activity.location, activity.price_usd)
+    const description = listingSearchDescription({
+        title: activity.title,
+        location: activity.location,
+        duration: activity.duration,
+        priceUsd: activity.price_usd,
+        discountPrice: activity.discount_price,
+        description: activity.description,
+    })
+    const url = absUrl(`/activity/${slug}`)
     return {
         title: { absolute: title },
         description,
-        alternates: { canonical: `https://islandfull.com/activity/${slug}` },
+        keywords: [
+            activity.title,
+            activity.location,
+            `${activity.location} tour`,
+            "Sri Lanka tour",
+            "book with local host",
+        ].filter(Boolean) as string[],
+        alternates: { canonical: url },
         openGraph: {
             title,
             description,
             images: activity.cover_image_url ? [{ url: activity.cover_image_url }] : undefined,
             type: 'website',
-            url: `https://islandfull.com/activity/${slug}`,
+            url,
         },
         twitter: {
             card: 'summary_large_image',
@@ -208,6 +226,30 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
 
     return (
         <div className="bg-white min-h-screen md:pb-12 [overflow-anchor:none]">
+            <JsonLd
+                data={[
+                    breadcrumbJsonLd([
+                        { name: "Home", path: "/" },
+                        { name: activity.location || "Tours", path: "/destinations" },
+                        { name: activity.title, path: `/activity/${slug}` },
+                    ]),
+                    listingProductJsonLd({
+                        name: activity.title,
+                        description: listingSearchDescription({
+                            title: activity.title,
+                            location: activity.location,
+                            duration: activity.duration,
+                            priceUsd: activity.price_usd,
+                            discountPrice: activity.discount_price,
+                            description: activity.description,
+                        }),
+                        path: `/activity/${slug}`,
+                        image: activity.cover_image_url,
+                        priceUsd: activity.discount_price || activity.price_usd,
+                        location: activity.location,
+                    }),
+                ]}
+            />
             <ScrollToTop />
             <MobilePaddingSetter enabled={!isPlace} />
             <HeaderThemeSetter useDarkTextDesktop={activity.use_dark_text_desktop} useDarkTextMobile={activity.use_dark_text_mobile} />

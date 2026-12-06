@@ -39,10 +39,18 @@ export async function generateMetadata({
     })
   }
   return pageMeta({
-    title: "Sri Lanka tours, activities, hotels & transport",
+    title: "Sri Lanka tours with local hosts — boats, surf, cooking and wildlife",
     description:
-      "Inspiration, planning, and booking in one place. Local tours, private drivers, airport transfers, and stays across Sri Lanka.",
+      "Book a Koggala boat safari, Mirissa surf or turtle swim, Galle Fort cooking class, and Dambulla tours with local hosts. Prices in USD. WhatsApp to book.",
     path: "/",
+    keywords: [
+      "Sri Lanka tours",
+      "Koggala lake boat safari",
+      "surfing Mirissa",
+      "swim with turtles Sri Lanka",
+      "Galle Fort cooking class",
+      "Pleasure Island Dambulla",
+    ],
   })
 }
 

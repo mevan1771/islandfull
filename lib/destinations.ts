@@ -194,7 +194,7 @@ const byName = new Map(DESTINATIONS.map((d) => [d.name, d]))
 
 /** Town names that count as “in this destination’s area” on listings. */
 const AREA_ALIASES: Record<string, string[]> = {
-  Galle: ["galle", "unawatuna"],
+  Galle: ["galle", "unawatuna", "koggala"],
   Sigiriya: ["sigiriya", "habarana", "dambulla", "pidurangala", "minneriya", "polonnaruwa", "kandalama", "hurulu"],
   Kandy: ["kandy", "peradeniya"],
   Hikkaduwa: ["hikkaduwa"],
