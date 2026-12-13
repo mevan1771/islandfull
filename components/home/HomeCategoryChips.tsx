@@ -113,7 +113,7 @@ export function HomeCategoryChips({
     <div
       ref={scrollerRef}
       data-lenis-prevent
-      className="flex w-full min-w-0 overflow-x-auto flex-nowrap items-end gap-2 md:gap-3 snap-x snap-mandatory cursor-grab active:cursor-grabbing hide-scrollbar"
+      className="flex w-full min-w-0 overflow-x-auto flex-nowrap items-end gap-2 md:gap-3 snap-x snap-mandatory cursor-grab active:cursor-grabbing hide-scrollbar py-1.5"
       onPointerDown={(event) => {
         const el = scrollerRef.current
         if (!el || event.pointerType === "touch") return
@@ -159,9 +159,13 @@ export function HomeCategoryChips({
               }
               goToCategory(cat.id)
             }}
-            className="flex flex-col items-center justify-end shrink-0 snap-start min-w-[3.5rem] px-1 cursor-pointer touch-manipulation select-none active:scale-90 transition-transform duration-75"
+            className="group flex flex-col items-center justify-end shrink-0 snap-start min-w-[3.5rem] px-1 cursor-pointer touch-manipulation select-none"
           >
-            <span className={`flex ${iconBox} items-center justify-center ${current ? "scale-105 md:scale-110" : ""}`}>
+            <span
+              className={`flex ${iconBox} items-center justify-center transition-transform duration-200 ease-out group-hover:scale-110 group-active:scale-95 ${
+                current ? "scale-105 md:scale-110" : ""
+              }`}
+            >
               {cat.iconSrc ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img

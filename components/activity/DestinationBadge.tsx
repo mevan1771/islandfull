@@ -32,7 +32,7 @@ export function DestinationBadge({
       alt={linked ? "" : badge.label}
       width={128}
       height={128}
-      className={`${sizeClass[size]} object-contain drop-shadow-[0_2px_6px_rgba(15,23,42,0.18)] pointer-events-none`}
+      className={`${sizeClass[size]} object-contain drop-shadow-[0_4px_10px_rgba(15,23,42,0.22)] pointer-events-none`}
     />
   )
 
