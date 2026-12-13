@@ -115,6 +115,8 @@ export function MobileSearch({
   const setSearchOpen = useMobileChromeStore((s) => s.setSearchOpen)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const searchLockRef = useRef(false)
+  const focusedRef = useRef(false)
+  const blurTimerRef = useRef<number | null>(null)
 
   const debouncedLocation = useDebounce(location, 220)
 
@@ -152,6 +154,7 @@ export function MobileSearch({
     let ticking = false
     const update = () => {
       if (useExploreMapStore.getState().open) return
+      if (focusedRef.current) return
       const y = window.scrollY
       const nextAtTop = y <= 16
       const nextStuck = y > 24
@@ -187,20 +190,25 @@ export function MobileSearch({
   }, [mapOpen, setStuckChrome])
 
   useEffect(() => {
-    async function fetchSuggestions() {
-      if (!debouncedLocation || debouncedLocation.length < 2) {
-        setSuggestions([])
-        setIsFetching(false)
-        return
-      }
-      setIsFetching(true)
-      const results = await searchLocationsAndTags(debouncedLocation)
-      setSuggestions(results)
-      setIsDropdownOpen(isFocused && results.length > 0)
+    if (!debouncedLocation || debouncedLocation.length < 2) {
+      setSuggestions([])
+      setIsDropdownOpen(false)
       setIsFetching(false)
+      return
     }
-    if (isFocused) fetchSuggestions()
-  }, [debouncedLocation, isFocused])
+    let cancelled = false
+    setIsFetching(true)
+    searchLocationsAndTags(debouncedLocation).then((results) => {
+      if (cancelled) return
+      setSuggestions(results)
+      const stillHere = focusedRef.current || document.activeElement === searchInputRef.current
+      setIsDropdownOpen(stillHere && results.length > 0)
+      setIsFetching(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [debouncedLocation])
 
   function goTo(nextLocation: string) {
     const params = new URLSearchParams(searchParams.toString())
@@ -240,16 +248,22 @@ export function MobileSearch({
       if (val === "" && searchParams.get("location")) goTo("")
     },
     onFocus: () => {
+      if (blurTimerRef.current) {
+        window.clearTimeout(blurTimerRef.current)
+        blurTimerRef.current = null
+      }
+      focusedRef.current = true
       setIsFocused(true)
       holdSearchLock()
       if (suggestions.length > 0) setIsDropdownOpen(true)
     },
     onBlur: () => {
-      window.setTimeout(() => {
+      blurTimerRef.current = window.setTimeout(() => {
+        if (document.activeElement === searchInputRef.current) return
+        focusedRef.current = false
         setIsFocused(false)
-        setIsDropdownOpen(false)
         releaseSearchLock()
-      }, 180)
+      }, 250)
     },
   }
 
@@ -268,7 +282,7 @@ export function MobileSearch({
     return () => window.clearTimeout(id)
   }, [searchOpen, atTop])
 
-  const showPill = !mapOpen && (atTop || searchOpen)
+  const showPill = !mapOpen && (atTop || searchOpen || isFocused)
 
   return (
     <>
