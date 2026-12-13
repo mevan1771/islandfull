@@ -253,7 +253,7 @@ export function ActivityGrid({
 
       {showDestinations ? (
         <h2 className="mb-3 text-base md:text-lg font-bold text-zinc-900">
-          {filters.vertical === "hotel" ? "Hotels" : "Tours"}
+          {filters.vertical === "hotel" ? "Hotels" : "All Tours"}
         </h2>
       ) : null}
 
