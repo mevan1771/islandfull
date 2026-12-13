@@ -89,7 +89,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
       </Suspense>
       </div>
 
-      <section id="activity-grid-container" className="bg-white pt-5 pb-4 md:pt-6 md:pb-8 max-md:scroll-mt-[4.75rem]">
+      <section id="activity-grid-container" className="bg-white pt-2 pb-4 md:pt-6 md:pb-8 max-md:scroll-mt-[4.75rem]">
         <div className={PAGE_SHELL}>
         <Suspense fallback={<ActivitySkeleton />}>
           <ActivityGridServer

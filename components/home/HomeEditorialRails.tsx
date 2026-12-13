@@ -13,7 +13,7 @@ const editorialRailClass =
 const mustGoCardClass =
   "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-4rem)/5)] group"
 const destChipClass =
-  "shrink-0 snap-start w-[18%] md:w-[calc((100%-7rem)/8)] group flex items-center justify-center"
+  "shrink-0 snap-start w-[calc((100%-1.25rem)/3.15)] md:w-[calc((100%-7rem)/8)] group flex items-center justify-center"
 
 function RailHeader({
   title,
@@ -25,7 +25,7 @@ function RailHeader({
   label?: string
 }) {
   return (
-    <div className="mb-3 flex items-center justify-between gap-3">
+    <div className="mb-1 flex items-center justify-between gap-3 md:mb-3">
       <h2 className="text-base md:text-lg font-bold text-zinc-900">{title}</h2>
       {href && label ? (
         <Link href={href} prefetch className="text-sm font-semibold text-zinc-500 hover:text-zinc-900">
@@ -137,9 +137,9 @@ export function TopDestinationsRail() {
   if (!destinations.length) return null
 
   return (
-    <section className="pt-1 pb-2 md:pt-2 md:pb-3">
+    <section className="pt-0 pb-1 md:pt-2 md:pb-3">
       <RailHeader title="Top destinations" href="/destinations" label="See all" />
-      <div className="flex w-full min-w-0 gap-2.5 md:gap-4 overflow-x-auto hide-scrollbar snap-x snap-mandatory px-1 py-3">
+      <div className="flex w-full min-w-0 gap-2.5 md:gap-4 overflow-x-auto hide-scrollbar snap-x snap-mandatory px-0.5 py-1.5 md:px-1 md:py-3">
         {destinations.map((dest) => {
           const badge = destinationBadgeFor(dest.name)
           return (
@@ -148,7 +148,7 @@ export function TopDestinationsRail() {
             href={`/destinations/${destinationSlug(dest.name)}`}
             className={destChipClass}
           >
-            <div className="flex aspect-square w-full items-center justify-center p-3">
+            <div className="flex aspect-square w-full items-center justify-center p-1.5 md:p-3">
               <div className="h-full w-full rounded-full shadow-[0_4px_12px_rgba(15,23,42,0.2)] transition-transform duration-300 group-hover:scale-[1.04]">
                 {badge ? (
                   // eslint-disable-next-line @next/next/no-img-element

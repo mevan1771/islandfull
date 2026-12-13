@@ -289,7 +289,7 @@ export function MobileSearch({
       <div
         ref={slotRef}
         data-home-search-card
-        className={`sm:hidden ${mapOpen ? "hidden" : "h-[7.25rem]"}`}
+        className={`sm:hidden ${mapOpen ? "hidden" : "h-[7rem]"}`}
         aria-hidden
       />
       <div
@@ -297,7 +297,7 @@ export function MobileSearch({
           mapOpen
             ? "hidden"
             : atTop
-              ? "top-14 translate-y-0 bg-[#F7F7F7] pt-3 pb-1"
+              ? "top-14 translate-y-0 bg-[#F7F7F7] pt-2 pb-1"
               : chromeHidden
                 ? "top-0 -translate-y-full pointer-events-none bg-transparent pt-2 pb-0"
                 : "top-0 translate-y-0 bg-transparent pt-2 pb-0 pointer-events-none"
@@ -321,7 +321,7 @@ export function MobileSearch({
         </form>
       </div>
 
-      <div id="home-browse" className={`sm:hidden relative z-10 min-w-0 pt-5 pb-2 ${mapOpen ? "hidden" : ""}`}>
+      <div id="home-browse" className={`sm:hidden relative z-10 min-w-0 pt-1.5 pb-0 ${mapOpen ? "hidden" : ""}`}>
         <div className="min-w-0 px-3">
           <HomeCategoryChips dynamicCategories={dynamicCategories} passive={stuck} />
         </div>
