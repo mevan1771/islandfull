@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { getHomepageTopDestinations, destinationSlug } from "@/lib/destinations"
@@ -134,12 +134,44 @@ export function HandpickedToursRail({ tours }: { tours: HandpickedTour[] }) {
 
 export function TopDestinationsRail() {
   const destinations = getHomepageTopDestinations()
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const [peek, setPeek] = useState({ left: false, right: false })
+
+  useEffect(() => {
+    const el = scrollerRef.current
+    if (!el) return
+    const update = () => {
+      setPeek({
+        left: el.scrollLeft > 6,
+        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 6,
+      })
+    }
+    update()
+    el.addEventListener("scroll", update, { passive: true })
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => {
+      el.removeEventListener("scroll", update)
+      ro.disconnect()
+    }
+  }, [destinations.length])
+
   if (!destinations.length) return null
 
   return (
     <section className="pt-0 pb-1 md:pt-2 md:pb-3">
       <RailHeader title="Top destinations in Sri Lanka" href="/destinations" label="See all" />
-      <div className="flex w-full min-w-0 gap-2.5 md:gap-4 overflow-x-auto hide-scrollbar snap-x snap-mandatory px-0.5 py-1.5 md:px-1 md:py-3">
+      <div className="relative min-w-0">
+        {peek.left ? (
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent" />
+        ) : null}
+        {peek.right ? (
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-white to-transparent" />
+        ) : null}
+      <div
+        ref={scrollerRef}
+        className="flex w-full min-w-0 gap-2.5 md:gap-4 overflow-x-auto hide-scrollbar snap-x snap-mandatory px-0.5 py-1.5 md:px-1 md:py-3"
+      >
         {destinations.map((dest) => {
           const badge = destinationBadgeFor(dest.name)
           return (
@@ -171,6 +203,7 @@ export function TopDestinationsRail() {
           </RailLink>
           )
         })}
+      </div>
       </div>
     </section>
   )
