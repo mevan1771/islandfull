@@ -21,25 +21,17 @@ import { useExploreMapStore } from "@/store/useExploreMapStore"
 function WhereField({
   location,
   isFetching,
-  showMenu,
-  suggestions,
-  isDropdownOpen,
   inputRef,
   onLocation,
   onFocus,
   onBlur,
-  onPick,
 }: {
   location: string
   isFetching: boolean
-  showMenu: boolean
-  suggestions: SearchSuggestion[]
-  isDropdownOpen: boolean
   inputRef?: Ref<HTMLInputElement>
   onLocation: (value: string) => void
   onFocus: () => void
   onBlur: () => void
-  onPick: (text: string) => void
 }) {
   return (
     <div className="relative flex min-w-0 flex-1 items-center">
@@ -56,27 +48,6 @@ function WhereField({
         onChange={(e) => onLocation(e.target.value)}
       />
       {isFetching ? <Loader2 className="w-4 h-4 text-zinc-400 animate-spin shrink-0" /> : null}
-      {showMenu && isDropdownOpen && suggestions.length > 0 ? (
-        <ul className="absolute top-[calc(100%+8px)] left-0 right-0 bg-white rounded-xl shadow-xl border border-zinc-100 overflow-hidden z-50 max-h-60 overflow-y-auto">
-          {suggestions.map((sug, index) => (
-            <li key={`${sug.type}-${sug.text}-${index}`}>
-              <button
-                type="button"
-                className="w-full px-4 py-3 hover:bg-zinc-50 flex items-center gap-2 text-sm font-medium text-zinc-700 border-b border-zinc-50 last:border-0 text-left touch-manipulation"
-                onPointerDown={(event) => {
-                  event.preventDefault()
-                  onPick(sug.text)
-                }}
-              >
-                {sug.type === "location" && <MapPin className="w-4 h-4 text-zinc-400 shrink-0" />}
-                {sug.type === "title" && <Compass className="w-4 h-4 text-zinc-400 shrink-0" />}
-                {sug.type === "category" && <Hash className="w-4 h-4 text-zinc-400 shrink-0" />}
-                <span className="truncate">{sug.text}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
     </div>
   )
 }
@@ -263,8 +234,6 @@ export function MobileSearch({
   const whereProps = {
     location,
     isFetching,
-    suggestions,
-    isDropdownOpen,
     inputRef: searchInputRef,
     onLocation: (val: string) => {
       setLocation(val)
@@ -280,9 +249,8 @@ export function MobileSearch({
         setIsFocused(false)
         setIsDropdownOpen(false)
         releaseSearchLock()
-      }, 120)
+      }, 180)
     },
-    onPick: pickSuggestion,
   }
 
   const sortValue = parseTourSort(searchParams.get("sort"))
@@ -335,7 +303,7 @@ export function MobileSearch({
         >
           <div className="flex min-w-0 items-center h-11 overflow-hidden rounded-full border border-zinc-200 pl-3.5 pr-1 gap-1 focus-within:border-rose-400">
             <MapPin className="w-4 h-4 text-zinc-400 shrink-0" />
-            <WhereField {...whereProps} showMenu />
+            <WhereField {...whereProps} />
             <MobileTripChips
               onOpenDate={() => setTripSheet("date")}
               onOpenGuests={() => setTripSheet("guests")}
@@ -343,6 +311,27 @@ export function MobileSearch({
             <SearchRowActions sort={sortValue} onSort={onSort} />
           </div>
         </form>
+        {isDropdownOpen && suggestions.length > 0 ? (
+          <ul className="pointer-events-auto mt-2 max-h-60 overflow-y-auto rounded-xl border border-zinc-100 bg-white shadow-xl">
+            {suggestions.map((sug, index) => (
+              <li key={`${sug.type}-${sug.text}-${index}`}>
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2 border-b border-zinc-50 px-4 py-3 text-left text-sm font-medium text-zinc-700 last:border-0"
+                  onPointerDown={(event) => {
+                    event.preventDefault()
+                    pickSuggestion(sug.text)
+                  }}
+                >
+                  {sug.type === "location" && <MapPin className="h-4 w-4 shrink-0 text-zinc-400" />}
+                  {sug.type === "title" && <Compass className="h-4 w-4 shrink-0 text-zinc-400" />}
+                  {sug.type === "category" && <Hash className="h-4 w-4 shrink-0 text-zinc-400" />}
+                  <span className="truncate">{sug.text}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
 
       <div id="home-browse" className={`sm:hidden relative z-10 min-w-0 pt-3 pb-1 ${mapOpen ? "hidden" : ""}`}>
