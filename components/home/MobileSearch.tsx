@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef, useTransition } from "react"
+import { useState, useEffect, useRef, useTransition, type Ref } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Search, MapPin, Loader2, Compass, Hash } from "lucide-react"
 import { useDebounce } from "@/hooks/useDebounce"
@@ -24,6 +24,7 @@ function WhereField({
   showMenu,
   suggestions,
   isDropdownOpen,
+  inputRef,
   onLocation,
   onFocus,
   onBlur,
@@ -34,6 +35,7 @@ function WhereField({
   showMenu: boolean
   suggestions: SearchSuggestion[]
   isDropdownOpen: boolean
+  inputRef?: Ref<HTMLInputElement>
   onLocation: (value: string) => void
   onFocus: () => void
   onBlur: () => void
@@ -42,6 +44,7 @@ function WhereField({
   return (
     <div className="relative flex min-w-0 flex-1 items-center">
       <input
+        ref={inputRef}
         type="search"
         enterKeyHint="search"
         autoComplete="off"
@@ -137,6 +140,9 @@ export function MobileSearch({
   const setStuckChrome = useMobileChromeStore((s) => s.setStuck)
   const lockChrome = useMobileChromeStore((s) => s.lock)
   const unlockChrome = useMobileChromeStore((s) => s.unlock)
+  const searchOpen = useMobileChromeStore((s) => s.searchOpen)
+  const setSearchOpen = useMobileChromeStore((s) => s.setSearchOpen)
+  const searchInputRef = useRef<HTMLInputElement>(null)
   const searchLockRef = useRef(false)
 
   const debouncedLocation = useDebounce(location, 220)
@@ -169,6 +175,7 @@ export function MobileSearch({
       setStuck(false)
       setAtTop(true)
       setStuckChrome(false)
+      setSearchOpen(false)
       return
     }
     let ticking = false
@@ -180,6 +187,7 @@ export function MobileSearch({
       if (atTopRef.current !== nextAtTop) {
         atTopRef.current = nextAtTop
         setAtTop(nextAtTop)
+        if (nextAtTop) setSearchOpen(false)
       }
       if (stuckRef.current !== nextStuck) {
         stuckRef.current = nextStuck
@@ -234,6 +242,7 @@ export function MobileSearch({
     if (sortVal) params.set("sort", sortVal)
     setIsDropdownOpen(false)
     setIsFocused(false)
+    setSearchOpen(false)
     releaseSearchLock()
     markHomeListingsPin()
     startTransition(() => {
@@ -256,6 +265,7 @@ export function MobileSearch({
     isFetching,
     suggestions,
     isDropdownOpen,
+    inputRef: searchInputRef,
     onLocation: (val: string) => {
       setLocation(val)
       if (val === "" && searchParams.get("location")) goTo("")
@@ -284,6 +294,14 @@ export function MobileSearch({
     router.push(listingsHref(pathname, params), { scroll: false })
   }
 
+  useEffect(() => {
+    if (!searchOpen || atTop) return
+    const id = window.setTimeout(() => searchInputRef.current?.focus(), 40)
+    return () => window.clearTimeout(id)
+  }, [searchOpen, atTop])
+
+  const showPill = !mapOpen && (atTop || searchOpen)
+
   return (
     <>
       <div
@@ -292,15 +310,21 @@ export function MobileSearch({
         className={`sm:hidden ${mapOpen ? "hidden" : "h-[7rem]"}`}
         aria-hidden
       />
+      {searchOpen && !atTop ? (
+        <button
+          type="button"
+          aria-label="Close search"
+          className="sm:hidden fixed inset-0 z-40 bg-black/25"
+          onClick={() => setSearchOpen(false)}
+        />
+      ) : null}
       <div
-        className={`sm:hidden fixed inset-x-0 z-30 px-4 transition-transform duration-200 ease-out ${
-          mapOpen
-            ? "hidden"
-            : chromeHidden
-              ? "top-14 -translate-y-[7rem] pointer-events-none bg-transparent pt-2 pb-0"
-              : atTop
-                ? "top-14 translate-y-0 bg-[#F7F7F7] pt-2 pb-1"
-                : "top-14 translate-y-0 bg-transparent pt-2 pb-1 pointer-events-none"
+        className={`sm:hidden fixed inset-x-0 z-[45] px-4 transition-transform duration-200 ease-out ${
+          showPill
+            ? atTop
+              ? "top-14 translate-y-0 bg-[#F7F7F7] pt-2 pb-1"
+              : "top-14 translate-y-0 bg-transparent pt-2 pb-1"
+            : "top-14 -translate-y-[7rem] pointer-events-none bg-transparent pt-2 pb-0"
         }`}
       >
         <form

@@ -16,7 +16,7 @@ import {
     shouldResetHomeToTop,
     suppressHomeHeader,
 } from "@/lib/home-scroll"
-import { ArrowLeft, ChevronLeft } from "lucide-react"
+import { ArrowLeft, ChevronLeft, Search } from "lucide-react"
 import { UserNavMenu } from "@/components/layout/UserNavMenu"
 import { publicVertical } from "@/lib/homepage-feed"
 import { useHomeBrowseStore } from "@/store/useHomeBrowseStore"
@@ -41,6 +41,9 @@ export default function SiteHeader() {
     const [allowMotion, setAllowMotion] = useState(false)
     const chromeHidden = useMobileChromeStore((s) => s.hidden)
     const setChromeHidden = useMobileChromeStore((s) => s.setHidden)
+    const chromeStuck = useMobileChromeStore((s) => s.stuck)
+    const searchOpen = useMobileChromeStore((s) => s.searchOpen)
+    const setSearchOpen = useMobileChromeStore((s) => s.setSearchOpen)
     const prevPathname = useRef(pathname)
     rememberPathname(pathname)
     const isListingHome = pathname === "/" || pathname === "/transport"
@@ -323,7 +326,22 @@ export default function SiteHeader() {
                     })}
                 </nav>
 
-                <div className="flex items-center gap-4 ">
+                <div className="flex items-center gap-2 md:gap-4">
+                    {isListingHome && chromeStuck ? (
+                        <button
+                            type="button"
+                            onClick={() => setSearchOpen(!searchOpen)}
+                            className={`md:hidden w-8 h-8 rounded-full flex items-center justify-center cursor-pointer touch-manipulation transition-colors ${
+                                searchOpen
+                                    ? "bg-rose-500 text-white"
+                                    : `${iconBg} ${iconHoverBg} ${iconBorder}`
+                            }`}
+                            aria-label={searchOpen ? "Close search" : "Search"}
+                            aria-expanded={searchOpen}
+                        >
+                            <Search className={`w-4 h-4 ${searchOpen ? "stroke-white" : iconColor}`} />
+                        </button>
+                    ) : null}
                     {pathname === '/map' ? (
                         <Link href="/" className="hidden md:flex items-center gap-1.5 px-5 py-2 bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold rounded-full transition-all hover:scale-105 active:scale-95 shadow-lg shadow-rose-500/20">
                             <ArrowLeft className="w-4 h-4" /> Back

@@ -11,13 +11,16 @@ export function useSyncMobileChrome() {
   const setHidden = useMobileChromeStore((s) => s.setHidden)
   const lockedRef = useRef(false)
   const stuckRef = useRef(false)
+  const searchOpenRef = useRef(false)
 
   useEffect(() => {
     lockedRef.current = useMobileChromeStore.getState().locked
     stuckRef.current = useMobileChromeStore.getState().stuck
+    searchOpenRef.current = useMobileChromeStore.getState().searchOpen
     return useMobileChromeStore.subscribe((state) => {
       lockedRef.current = state.locked
       stuckRef.current = state.stuck
+      searchOpenRef.current = state.searchOpen
     })
   }, [])
 
@@ -35,6 +38,7 @@ export function useSyncMobileChrome() {
 
       if (
         lockedRef.current ||
+        searchOpenRef.current ||
         !stuckRef.current ||
         y <= TOP_SHOW ||
         peekHomeListingsPin() ||
