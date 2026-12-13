@@ -95,7 +95,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
 
       <ActivityHeroCollage coverUrl={cover} galleryUrls={gallery} title={hotel.title} />
 
-      <div className="max-w-7xl mx-auto px-4 pt-4 pb-6 md:pt-6 md:pb-12 flex flex-col md:flex-row gap-4 md:gap-12">
+      <div className="max-w-7xl mx-auto px-4 pt-3 pb-6 md:py-12 flex flex-col md:flex-row gap-4 md:gap-12">
         <div className="flex-1 space-y-6 md:space-y-12">
           <div className="space-y-2.5 md:space-y-3">
             <h1 className="text-2xl md:text-4xl font-bold tracking-tight text-slate-700 leading-tight">
