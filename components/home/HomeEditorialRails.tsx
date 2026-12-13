@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { getHomepageTopDestinations, destinationSlug } from "@/lib/destinations"
+import { destinationBadgeFor } from "@/lib/destination-badges"
 import { markHomeScrollForRestore, markPageReturn } from "@/lib/home-scroll"
 import type { HandpickedTour } from "@/app/actions/homepage-activities"
 
@@ -139,7 +140,9 @@ export function TopDestinationsRail() {
     <section className="pt-1 pb-2 md:pt-2 md:pb-3">
       <RailHeader title="Top destinations" href="/destinations" label="See all" />
       <div className={editorialRailClass}>
-        {destinations.map((dest) => (
+        {destinations.map((dest) => {
+          const badge = destinationBadgeFor(dest.name)
+          return (
           <RailLink
             key={dest.id}
             href={`/destinations/${destinationSlug(dest.name)}`}
@@ -152,6 +155,18 @@ export function TopDestinationsRail() {
                 alt=""
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
               />
+              {badge ? (
+                <span className="absolute top-1.5 right-1.5 md:top-2 md:right-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={badge.src}
+                    alt=""
+                    width={72}
+                    height={72}
+                    className="h-11 w-11 md:h-14 md:w-14 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
+                  />
+                </span>
+              ) : null}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent px-2.5 pb-2 pt-8">
                 <p className="truncate text-xs md:text-sm font-semibold text-white drop-shadow-sm">
                   {dest.name}
@@ -159,7 +174,8 @@ export function TopDestinationsRail() {
               </div>
             </div>
           </RailLink>
-        ))}
+          )
+        })}
       </div>
     </section>
   )

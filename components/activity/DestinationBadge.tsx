@@ -4,10 +4,39 @@ import { destinationBadgeFor } from "@/lib/destination-badges"
 const rosePill =
   "inline-flex items-center gap-1 md:gap-1.5 shrink-0 bg-[#fa385f] text-white text-[11px] md:text-sm font-bold tracking-wide uppercase px-2.5 py-1 md:px-5 md:py-2.5 rounded-full whitespace-nowrap"
 
-export function DestinationBadge({ location }: { location: string }) {
+const sizeClass = {
+  md: "h-12 w-12 md:h-14 md:w-14",
+  lg: "h-14 w-14 md:h-[4.25rem] md:w-[4.25rem]",
+  tile: "h-12 w-12 md:h-16 md:w-16",
+}
+
+export function DestinationBadge({
+  location,
+  size = "lg",
+  linked = true,
+}: {
+  location: string
+  size?: keyof typeof sizeClass
+  linked?: boolean
+}) {
   const badge = destinationBadgeFor(location)
   if (!badge) {
     return <span className={rosePill}>{location}</span>
+  }
+
+  const pin = (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={badge.src}
+      alt={linked ? "" : badge.label}
+      width={128}
+      height={128}
+      className={`${sizeClass[size]} object-contain drop-shadow-[0_2px_6px_rgba(15,23,42,0.18)] pointer-events-none`}
+    />
+  )
+
+  if (!linked) {
+    return <span className="inline-flex shrink-0 leading-none">{pin}</span>
   }
 
   return (
@@ -16,16 +45,9 @@ export function DestinationBadge({ location }: { location: string }) {
       prefetch
       aria-label={`${badge.label} destination`}
       title={badge.label}
-      className="relative inline-flex h-8 w-8 md:h-11 md:w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_1px_3px_rgba(15,23,42,0.14)] ring-1 ring-zinc-200/80"
+      className="inline-flex shrink-0 leading-none"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={badge.src}
-        alt=""
-        width={88}
-        height={88}
-        className="h-full w-full object-contain contrast-[0.96] saturate-[0.88]"
-      />
+      {pin}
     </Link>
   )
 }
