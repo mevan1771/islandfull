@@ -58,7 +58,13 @@ export function ActivityMetaBar({
   return (
     <div className="flex flex-col items-start gap-2 md:flex-row md:flex-wrap md:items-center md:gap-3 w-full pt-2 md:pt-0">
       <div className="flex flex-nowrap items-center justify-start gap-1.5 md:gap-3 w-full md:w-auto overflow-x-auto hide-scrollbar md:overflow-visible">
-        {!destinationBadgeFor(location) ? <DestinationBadge location={location} /> : null}
+        {destinationBadgeFor(location) ? (
+          <span className="md:hidden">
+            <DestinationBadge location={location} pill />
+          </span>
+        ) : (
+          <DestinationBadge location={location} />
+        )}
 
         {!hideCapacity && (
         <span className={`inline-flex ${whitePill}`} aria-label={`${capacityLabel} guests`}>

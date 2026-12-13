@@ -15,14 +15,25 @@ export function DestinationBadge({
   location,
   size = "lg",
   linked = true,
+  pill = false,
 }: {
   location: string
   size?: keyof typeof sizeClass
   linked?: boolean
+  pill?: boolean
 }) {
   const badge = destinationBadgeFor(location)
-  if (!badge) {
-    return <span className={rosePill}>{location}</span>
+  if (!badge || pill) {
+    const text = badge?.label || location
+    const label = <span className={rosePill}>{text}</span>
+    if (linked && badge) {
+      return (
+        <Link href={`/destinations/${badge.slug}`} prefetch className="inline-flex shrink-0">
+          {label}
+        </Link>
+      )
+    }
+    return label
   }
 
   const pin = (
