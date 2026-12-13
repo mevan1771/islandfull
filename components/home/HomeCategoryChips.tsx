@@ -102,12 +102,12 @@ export function HomeCategoryChips({
     <div className="relative min-w-0">
       {peek.left ? (
         <div
-          className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r to-transparent ${mapOpen ? "from-white" : "from-[#F2F2F2]"}`}
+          className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r to-transparent ${mapOpen ? "from-white" : "from-[#F7F7F7]"}`}
         />
       ) : null}
       {peek.right ? (
         <div
-          className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l to-transparent ${mapOpen ? "from-white" : "from-[#F2F2F2]"}`}
+          className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l to-transparent ${mapOpen ? "from-white" : "from-[#F7F7F7]"}`}
         />
       ) : null}
     <div
