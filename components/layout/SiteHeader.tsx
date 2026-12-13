@@ -327,19 +327,14 @@ export default function SiteHeader() {
                 </nav>
 
                 <div className="flex items-center gap-2 md:gap-4">
-                    {isListingHome && chromeStuck ? (
+                    {isListingHome && chromeStuck && !searchOpen ? (
                         <button
                             type="button"
-                            onClick={() => setSearchOpen(!searchOpen)}
-                            className={`md:hidden w-8 h-8 rounded-full flex items-center justify-center cursor-pointer touch-manipulation transition-colors ${
-                                searchOpen
-                                    ? "bg-rose-500 text-white"
-                                    : `${iconBg} ${iconHoverBg} ${iconBorder}`
-                            }`}
-                            aria-label={searchOpen ? "Close search" : "Search"}
-                            aria-expanded={searchOpen}
+                            onClick={() => setSearchOpen(true)}
+                            className={`md:hidden w-8 h-8 rounded-full flex items-center justify-center cursor-pointer touch-manipulation transition-colors ${iconBg} ${iconHoverBg} ${iconBorder}`}
+                            aria-label="Search"
                         >
-                            <Search className={`w-4 h-4 ${searchOpen ? "stroke-white" : iconColor}`} />
+                            <Search className={`w-4 h-4 ${iconColor}`} />
                         </button>
                     ) : null}
                     {pathname === '/map' ? (
