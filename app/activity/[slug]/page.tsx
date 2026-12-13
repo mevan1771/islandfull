@@ -262,7 +262,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
             />
 
             {/* Content */}
-            <div className="max-w-7xl mx-auto px-4 pt-3 pb-6 md:py-12 flex flex-col md:flex-row gap-4 md:gap-12">
+            <div className="max-w-7xl mx-auto px-4 pt-4 pb-6 md:pt-6 md:pb-12 flex flex-col md:flex-row gap-4 md:gap-12">
                 <div className="flex-1 space-y-6 md:space-y-12">
 
                     <div className="space-y-2.5 md:space-y-3">

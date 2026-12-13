@@ -50,7 +50,7 @@ export function ActivityHeroCollage({
 
   return (
     <>
-      <div className="relative px-4 mx-auto max-w-7xl pb-10 md:pb-14">
+      <div className="relative px-4 mx-auto max-w-7xl">
         <div
           className={`relative ${
             hasCollage
@@ -105,7 +105,7 @@ export function ActivityHeroCollage({
           )}
         </div>
         {stamp ? (
-          <div className="absolute left-7 md:left-10 -bottom-1 md:bottom-2 z-20 drop-shadow-[0_8px_18px_rgba(15,23,42,0.22)]">
+          <div className="pointer-events-none absolute left-7 bottom-3 z-20 md:left-8 md:bottom-4 drop-shadow-[0_8px_18px_rgba(15,23,42,0.22)] [&>a]:pointer-events-auto">
             <DestinationBadge location={stamp.label} size="hero" />
           </div>
         ) : null}
