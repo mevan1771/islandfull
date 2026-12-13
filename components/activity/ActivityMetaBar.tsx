@@ -5,6 +5,7 @@ import { Clock, Users } from "lucide-react"
 import { incrementActivityView } from "@/app/actions/tracking"
 import { CountdownTimer } from "@/components/ui/CountdownTimer"
 import { ViewedByTravelers } from "@/components/activity/ViewedByTravelers"
+import { DestinationBadge } from "@/components/activity/DestinationBadge"
 
 interface ActivityMetaBarProps {
   tourId: string
@@ -24,9 +25,6 @@ function compactDuration(value: string) {
     .replace(/(\d+)\s*minutes?/gi, "$1m")
     .replace(/(\d+)\s*days?/gi, "$1d")
 }
-
-const rosePill =
-  "items-center gap-1 md:gap-1.5 shrink-0 bg-[#fa385f] text-white text-[11px] md:text-sm font-bold tracking-wide uppercase px-2.5 py-1 md:px-5 md:py-2.5 rounded-full whitespace-nowrap"
 
 const whitePill =
   "items-center gap-1 md:gap-1.5 shrink-0 bg-white border border-gray-200 text-gray-700 text-[11px] md:text-sm font-bold tracking-wide uppercase px-2.5 py-1 md:px-5 md:py-2.5 rounded-full whitespace-nowrap"
@@ -59,7 +57,7 @@ export function ActivityMetaBar({
   return (
     <div className="flex flex-col items-start gap-2 md:flex-row md:flex-wrap md:items-center md:gap-3 w-full pt-2 md:pt-0">
       <div className="flex flex-nowrap items-center justify-start gap-1.5 md:gap-3 w-full md:w-auto overflow-x-auto hide-scrollbar md:overflow-visible">
-        <span className={`inline-flex ${rosePill}`}>{location}</span>
+        <DestinationBadge location={location} />
 
         {!hideCapacity && (
         <span className={`inline-flex ${whitePill}`} aria-label={`${capacityLabel} guests`}>
