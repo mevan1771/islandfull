@@ -6,8 +6,9 @@ const rosePill =
 
 const sizeClass = {
   md: "h-12 w-12 md:h-14 md:w-14",
-  lg: "h-14 w-14 md:h-[4.25rem] md:w-[4.25rem]",
-  tile: "h-12 w-12 md:h-16 md:w-16",
+  lg: "h-16 w-16 md:h-20 md:w-20",
+  hero: "h-[5.5rem] w-[5.5rem] md:h-32 md:w-32",
+  tile: "h-full w-full",
 }
 
 export function DestinationBadge({

@@ -258,6 +258,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
                 coverUrl={upgradeUnsplashUrl(activity.cover_image_url) || "/placeholder.jpg"}
                 galleryUrls={activity.gallery_urls}
                 title={activity.title}
+                location={activity.location}
             />
 
             {/* Content */}

@@ -13,7 +13,7 @@ const editorialRailClass =
 const mustGoCardClass =
   "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-4rem)/5)] group"
 const destChipClass =
-  "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-5rem)/6)] group"
+  "shrink-0 snap-start w-[30%] md:w-[calc((100%-5rem)/6)] group flex flex-col items-center text-center"
 
 function RailHeader({
   title,
@@ -148,31 +148,27 @@ export function TopDestinationsRail() {
             href={`/destinations/${destinationSlug(dest.name)}`}
             className={destChipClass}
           >
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-zinc-100 shadow-sm">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={dest.image}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
-              />
+            <div className="relative w-full aspect-square transition-transform duration-300 group-hover:scale-[1.04]">
               {badge ? (
-                <span className="absolute top-1.5 right-1.5 md:top-2 md:right-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={badge.src}
-                    alt=""
-                    width={72}
-                    height={72}
-                    className="h-11 w-11 md:h-14 md:w-14 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
-                  />
-                </span>
-              ) : null}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent px-2.5 pb-2 pt-8">
-                <p className="truncate text-xs md:text-sm font-semibold text-white drop-shadow-sm">
-                  {dest.name}
-                </p>
-              </div>
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={badge.src}
+                  alt=""
+                  width={256}
+                  height={256}
+                  className="h-full w-full object-contain drop-shadow-[0_6px_16px_rgba(15,23,42,0.16)]"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-[#F4F0E8] ring-1 ring-zinc-200/80 shadow-[0_4px_14px_rgba(15,23,42,0.08)]">
+                  <span className="px-2 text-[11px] md:text-sm font-bold uppercase tracking-wide text-zinc-700">
+                    {dest.name}
+                  </span>
+                </div>
+              )}
             </div>
+            <p className="mt-1.5 truncate text-xs md:text-sm font-semibold text-zinc-900">
+              {dest.name}
+            </p>
           </RailLink>
           )
         })}

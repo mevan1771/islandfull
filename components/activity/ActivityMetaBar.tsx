@@ -6,6 +6,7 @@ import { incrementActivityView } from "@/app/actions/tracking"
 import { CountdownTimer } from "@/components/ui/CountdownTimer"
 import { ViewedByTravelers } from "@/components/activity/ViewedByTravelers"
 import { DestinationBadge } from "@/components/activity/DestinationBadge"
+import { destinationBadgeFor } from "@/lib/destination-badges"
 
 interface ActivityMetaBarProps {
   tourId: string
@@ -57,7 +58,7 @@ export function ActivityMetaBar({
   return (
     <div className="flex flex-col items-start gap-2 md:flex-row md:flex-wrap md:items-center md:gap-3 w-full pt-2 md:pt-0">
       <div className="flex flex-nowrap items-center justify-start gap-1.5 md:gap-3 w-full md:w-auto overflow-x-auto hide-scrollbar md:overflow-visible">
-        <DestinationBadge location={location} />
+        {!destinationBadgeFor(location) ? <DestinationBadge location={location} /> : null}
 
         {!hideCapacity && (
         <span className={`inline-flex ${whitePill}`} aria-label={`${capacityLabel} guests`}>

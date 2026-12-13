@@ -4,6 +4,8 @@ import { useState } from "react"
 import Image from "next/image"
 import { Images } from "lucide-react"
 import { PhotoLightbox } from "@/components/activity/PhotoLightbox"
+import { DestinationBadge } from "@/components/activity/DestinationBadge"
+import { destinationBadgeFor } from "@/lib/destination-badges"
 
 const BLUR =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="
@@ -23,10 +25,12 @@ export function ActivityHeroCollage({
   coverUrl,
   galleryUrls = [],
   title,
+  location,
 }: {
   coverUrl: string
   galleryUrls?: string[] | null
   title: string
+  location?: string | null
 }) {
   const all = uniqueUrls(coverUrl, Array.isArray(galleryUrls) ? galleryUrls : [])
   const cover = all[0] || "/placeholder.jpg"
@@ -42,9 +46,11 @@ export function ActivityHeroCollage({
         ? "grid-cols-1 grid-rows-2"
         : "grid-cols-1 grid-rows-1"
 
+  const stamp = destinationBadgeFor(location)
+
   return (
     <>
-      <div className="px-4 mx-auto max-w-7xl">
+      <div className="relative px-4 mx-auto max-w-7xl pb-10 md:pb-14">
         <div
           className={`relative ${
             hasCollage
@@ -98,6 +104,11 @@ export function ActivityHeroCollage({
             </div>
           )}
         </div>
+        {stamp ? (
+          <div className="absolute left-7 md:left-10 -bottom-1 md:bottom-2 z-20 drop-shadow-[0_8px_18px_rgba(15,23,42,0.22)]">
+            <DestinationBadge location={stamp.label} size="hero" />
+          </div>
+        ) : null}
       </div>
 
       {openIndex !== null && (
