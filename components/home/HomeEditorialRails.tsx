@@ -25,10 +25,10 @@ function RailHeader({
   label?: string
 }) {
   return (
-    <div className="mb-1 flex items-center justify-between gap-3 md:mb-3">
-      <h2 className="text-base md:text-lg font-bold text-zinc-900">{title}</h2>
+    <div className="mb-1.5 flex items-center justify-between gap-3 md:mb-3">
+      <h2 className="text-[13px] md:text-lg font-semibold md:font-bold text-zinc-900">{title}</h2>
       {href && label ? (
-        <Link href={href} prefetch className="text-sm font-semibold text-zinc-500 hover:text-zinc-900">
+        <Link href={href} prefetch className="text-xs md:text-sm font-medium md:font-semibold text-zinc-500 hover:text-zinc-900">
           {label}
         </Link>
       ) : null}

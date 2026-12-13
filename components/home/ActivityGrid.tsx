@@ -252,7 +252,7 @@ export function ActivityGrid({
       {showDestinations ? <TopDestinationsRail /> : null}
 
       {showDestinations ? (
-        <h2 className="mb-3 text-base md:text-lg font-bold text-zinc-900">
+        <h2 className="mb-2 text-[13px] md:text-lg font-semibold md:font-bold text-zinc-900 md:mb-3">
           {filters.vertical === "hotel" ? "Hotels" : "All Tours"}
         </h2>
       ) : null}
