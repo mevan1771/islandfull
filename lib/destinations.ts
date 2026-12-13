@@ -105,7 +105,18 @@ export const DESTINATIONS: Destination[] = [
   },
 ]
 
-const TOP_DESTINATION_NAMES = ["Galle", "Sigiriya", "Kandy", "Yala", "Ella", "Mirissa"]
+const TOP_DESTINATION_NAMES = [
+  "Galle",
+  "Sigiriya",
+  "Kandy",
+  "Yala",
+  "Ella",
+  "Mirissa",
+  "Hikkaduwa",
+  "Colombo",
+  "Trincomalee",
+  "Arugam Bay",
+]
 
 export function destinationSlug(name: string) {
   return name.trim().toLowerCase().replace(/\s+/g, "-")
