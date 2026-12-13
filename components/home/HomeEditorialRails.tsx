@@ -13,7 +13,7 @@ const editorialRailClass =
 const mustGoCardClass =
   "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-4rem)/5)] group"
 const destChipClass =
-  "shrink-0 snap-start w-[30%] md:w-[calc((100%-5rem)/6)] group flex flex-col items-center text-center"
+  "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-5rem)/6)] group flex flex-col items-center text-center"
 
 function RailHeader({
   title,
@@ -139,7 +139,7 @@ export function TopDestinationsRail() {
   return (
     <section className="pt-1 pb-2 md:pt-2 md:pb-3">
       <RailHeader title="Top destinations" href="/destinations" label="See all" />
-      <div className={editorialRailClass}>
+      <div className={`${editorialRailClass} pt-2`}>
         {destinations.map((dest) => {
           const badge = destinationBadgeFor(dest.name)
           return (
@@ -148,7 +148,8 @@ export function TopDestinationsRail() {
             href={`/destinations/${destinationSlug(dest.name)}`}
             className={destChipClass}
           >
-            <div className="relative w-full aspect-square transition-transform duration-300 group-hover:scale-[1.04]">
+            <div className="relative flex aspect-[4/3] w-full items-center justify-center">
+              <div className="h-full aspect-square p-1 transition-transform duration-300 group-hover:scale-[1.03]">
               {badge ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -156,17 +157,18 @@ export function TopDestinationsRail() {
                   alt=""
                   width={256}
                   height={256}
-                  className="h-full w-full object-contain drop-shadow-[0_6px_16px_rgba(15,23,42,0.16)]"
+                  className="h-full w-full object-contain"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center rounded-full bg-[#F4F0E8] ring-1 ring-zinc-200/80 shadow-[0_4px_14px_rgba(15,23,42,0.08)]">
-                  <span className="px-2 text-[11px] md:text-sm font-bold uppercase tracking-wide text-zinc-700">
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-[#F4F0E8] ring-1 ring-zinc-200/80">
+                  <span className="px-2 text-[10px] md:text-xs font-bold uppercase tracking-wide text-zinc-700">
                     {dest.name}
                   </span>
                 </div>
               )}
+              </div>
             </div>
-            <p className="mt-1.5 truncate text-xs md:text-sm font-semibold text-zinc-900">
+            <p className="mt-1 truncate text-xs md:text-sm font-semibold text-zinc-900">
               {dest.name}
             </p>
           </RailLink>
