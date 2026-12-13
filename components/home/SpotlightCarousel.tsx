@@ -39,12 +39,18 @@ export function SpotlightCarousel({ slides, embedded = false }: SpotlightCarouse
 
   const mapOpen = useExploreMapStore((s) => s.open)
   const [selectedIndex, setSelectedIndex] = useState(0)
+  const selectedIndexRef = React.useRef(0)
   const scrollContainerRef = React.useRef<HTMLDivElement>(null)
+  const sectionRef = React.useRef<HTMLElement>(null)
+  const inViewRef = React.useRef(false)
+  const pausedRef = React.useRef(false)
 
   // Drag state
   const [isDragging, setIsDragging] = useState(false)
   const [startX, setStartX] = useState(0)
   const [scrollLeft, setScrollLeft] = useState(0)
+
+  selectedIndexRef.current = selectedIndex
 
   const handleScroll = React.useCallback(() => {
     if (!scrollContainerRef.current) return
@@ -73,15 +79,44 @@ export function SpotlightCarousel({ slides, embedded = false }: SpotlightCarouse
     }
   }, [handleScroll])
 
-  const scrollTo = (index: number) => {
+  const scrollTo = React.useCallback((index: number) => {
     if (!scrollContainerRef.current) return
     const width = scrollContainerRef.current.clientWidth
     scrollContainerRef.current.scrollTo({
       left: width * index,
       behavior: 'smooth'
     })
+    selectedIndexRef.current = index
     setSelectedIndex(index)
-  }
+  }, [])
+
+  React.useEffect(() => {
+    const section = sectionRef.current
+    if (!section || filteredSlides.length < 2) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inViewRef.current = entry.isIntersecting && entry.intersectionRatio >= 0.4
+      },
+      { threshold: [0.25, 0.4, 0.6] }
+    )
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [filteredSlides.length])
+
+  React.useEffect(() => {
+    if (filteredSlides.length < 2) return
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return
+    }
+
+    const tick = () => {
+      if (!inViewRef.current || pausedRef.current) return
+      const next = (selectedIndexRef.current + 1) % filteredSlides.length
+      scrollTo(next)
+    }
+    const id = window.setInterval(tick, 5000)
+    return () => window.clearInterval(id)
+  }, [filteredSlides.length, scrollTo])
 
   // Reset index when filtered slides change
   React.useEffect(() => {
@@ -93,6 +128,7 @@ export function SpotlightCarousel({ slides, embedded = false }: SpotlightCarouse
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (!scrollContainerRef.current) return
+    pausedRef.current = true
     setIsDragging(true)
     setStartX(e.pageX - scrollContainerRef.current.offsetLeft)
     setScrollLeft(scrollContainerRef.current.scrollLeft)
@@ -103,6 +139,7 @@ export function SpotlightCarousel({ slides, embedded = false }: SpotlightCarouse
 
   const handleMouseLeave = () => {
     setIsDragging(false)
+    pausedRef.current = false
     if (scrollContainerRef.current) {
       scrollContainerRef.current.style.cursor = 'grab'
       scrollContainerRef.current.style.scrollSnapType = 'x mandatory'
@@ -128,7 +165,10 @@ export function SpotlightCarousel({ slides, embedded = false }: SpotlightCarouse
   }
 
   return (
-    <section className={`bg-zinc-50 relative overflow-hidden ${embedded ? "py-4 md:py-14 rounded-none md:rounded-3xl" : "py-4 md:py-24"}`}>
+    <section
+      ref={sectionRef}
+      className={`bg-zinc-50 relative overflow-hidden ${embedded ? "py-4 md:py-14 rounded-none md:rounded-3xl" : "py-4 md:py-24"}`}
+    >
       <div className={`w-full mx-auto px-4 md:px-8 ${embedded ? "" : "max-w-7xl"}`}>
         <div
           ref={scrollContainerRef}
