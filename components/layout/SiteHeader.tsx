@@ -21,6 +21,7 @@ import { UserNavMenu } from "@/components/layout/UserNavMenu"
 import { publicVertical } from "@/lib/homepage-feed"
 import { useHomeBrowseStore } from "@/store/useHomeBrowseStore"
 import { useExploreMapStore } from "@/store/useExploreMapStore"
+import { useMobileChromeStore } from "@/store/useMobileChromeStore"
 import { PAGE_SHELL } from "@/lib/page-shell"
 
 export default function SiteHeader() {
@@ -38,6 +39,8 @@ export default function SiteHeader() {
     const [isVisible, setIsVisible] = useState(true)
     const [isScrolled, setIsScrolled] = useState(false)
     const [allowMotion, setAllowMotion] = useState(false)
+    const chromeHidden = useMobileChromeStore((s) => s.hidden)
+    const setChromeHidden = useMobileChromeStore((s) => s.setHidden)
     const prevPathname = useRef(pathname)
     rememberPathname(pathname)
     const isListingHome = pathname === "/" || pathname === "/transport"
@@ -66,6 +69,7 @@ export default function SiteHeader() {
         if (shouldResetHomeToTop()) {
             revealHomeHeader()
             jumpHomeScroll(0)
+            setChromeHidden(false)
             setIsVisible(true)
             setIsScrolled(false)
             return
@@ -73,14 +77,16 @@ export default function SiteHeader() {
 
         if (fromActivity || isHomeHeaderSuppressed() || window.scrollY > 50) {
             suppressHomeHeader()
+            setChromeHidden(true)
             setIsVisible(false)
             setIsScrolled(true)
             return
         }
 
+        setChromeHidden(false)
         setIsVisible(true)
         setIsScrolled(false)
-    }, [pathname])
+    }, [pathname, setChromeHidden])
 
     useEffect(() => {
         setNavHint(null)
@@ -90,20 +96,7 @@ export default function SiteHeader() {
 
     useEffect(() => {
         if (!isListingHome) return
-
-        const apply = () => {
-            if (useExploreMapStore.getState().open) {
-                setIsVisible(true)
-                return
-            }
-            const y = window.scrollY
-            setIsVisible(y <= 16)
-            setIsScrolled(y > 16)
-        }
-
-        apply()
-        window.addEventListener("scroll", apply, { passive: true })
-        return () => window.removeEventListener("scroll", apply)
+        if (useExploreMapStore.getState().open) setIsVisible(true)
     }, [isListingHome, pathname, exploreMapOpen])
 
     useEffect(() => {
@@ -150,7 +143,7 @@ export default function SiteHeader() {
         ? "sticky top-0 left-0 right-0 z-50 w-full h-14 md:h-20 pointer-events-none bg-white/95 backdrop-blur-md shadow-sm"
         : isHomePage
         ? `max-md:fixed md:sticky top-0 left-0 right-0 z-50 h-14 md:h-20 w-full min-w-0 max-w-full pointer-events-none bg-white shadow-[0_1px_0_#EBEBEB,0_8px_16px_-12px_rgba(0,0,0,0.12)] transition-transform duration-200 ease-out ${
-            isVisible || exploreMapOpen ? "max-md:translate-y-0" : "max-md:-translate-y-full max-md:pointer-events-none"
+            exploreMapOpen || !chromeHidden ? "max-md:translate-y-0" : "max-md:-translate-y-[7rem] max-md:pointer-events-none"
           }`
         : "absolute top-0 left-0 right-0 z-50 md:z-40 w-full h-14 md:h-auto md:pt-10 md:pb-12 pointer-events-none"
 

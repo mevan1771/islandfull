@@ -293,14 +293,14 @@ export function MobileSearch({
         aria-hidden
       />
       <div
-        className={`sm:hidden fixed inset-x-0 z-30 px-4 transition-[transform,top] duration-200 ease-out ${
+        className={`sm:hidden fixed inset-x-0 z-30 px-4 transition-transform duration-200 ease-out ${
           mapOpen
             ? "hidden"
-            : atTop
-              ? "top-14 translate-y-0 bg-[#F7F7F7] pt-2 pb-1"
-              : chromeHidden
-                ? "top-0 -translate-y-full pointer-events-none bg-transparent pt-2 pb-0"
-                : "top-0 translate-y-0 bg-transparent pt-2 pb-0 pointer-events-none"
+            : chromeHidden
+              ? "top-14 -translate-y-[7rem] pointer-events-none bg-transparent pt-2 pb-0"
+              : atTop
+                ? "top-14 translate-y-0 bg-[#F7F7F7] pt-2 pb-1"
+                : "top-14 translate-y-0 bg-white/95 pt-2 pb-1 pointer-events-none"
         }`}
       >
         <form
