@@ -6,7 +6,7 @@ export type DestinationBadgeArt = {
 
 const BADGES: Record<string, DestinationBadgeArt> = {
   kandy: {
-    src: "/images/badges/kandy.png",
+    src: "/images/badges/kandy.png?v=2",
     slug: "kandy",
     label: "Kandy",
   },
