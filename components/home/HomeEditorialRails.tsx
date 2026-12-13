@@ -139,32 +139,34 @@ export function TopDestinationsRail() {
   return (
     <section className="pt-1 pb-2 md:pt-2 md:pb-3">
       <RailHeader title="Top destinations" href="/destinations" label="See all" />
-      <div className={`${editorialRailClass} py-2`}>
+      <div className="flex w-full min-w-0 gap-2.5 md:gap-4 overflow-x-auto hide-scrollbar snap-x snap-mandatory px-1 py-3">
         {destinations.map((dest) => {
           const badge = destinationBadgeFor(dest.name)
           return (
           <RailLink
             key={dest.id}
             href={`/destinations/${destinationSlug(dest.name)}`}
-            className={`${destChipClass} transition-transform duration-300 hover:scale-[1.04]`}
+            className={destChipClass}
           >
-            <div className="relative aspect-square w-full p-1">
-              {badge ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={badge.src}
-                  alt={dest.name}
-                  width={160}
-                  height={160}
-                  className="h-full w-full object-contain drop-shadow-[0_4px_10px_rgba(15,23,42,0.22)]"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center rounded-full bg-[#F4F0E8] shadow-[0_4px_10px_rgba(15,23,42,0.18)] ring-1 ring-zinc-200/80">
-                  <span className="px-1.5 text-[9px] md:text-[11px] font-bold uppercase tracking-wide text-zinc-700">
-                    {dest.name}
-                  </span>
-                </div>
-              )}
+            <div className="flex aspect-square w-full items-center justify-center p-3">
+              <div className="h-full w-full rounded-full shadow-[0_4px_12px_rgba(15,23,42,0.2)] transition-transform duration-300 group-hover:scale-[1.04]">
+                {badge ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={badge.src}
+                    alt={dest.name}
+                    width={160}
+                    height={160}
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center rounded-full bg-[#F4F0E8] ring-1 ring-zinc-200/80">
+                    <span className="px-1.5 text-[9px] md:text-[11px] font-bold uppercase tracking-wide text-zinc-700">
+                      {dest.name}
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
           </RailLink>
           )
