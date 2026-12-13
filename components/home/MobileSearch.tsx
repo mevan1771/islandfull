@@ -117,6 +117,7 @@ export function MobileSearch({
   const searchLockRef = useRef(false)
   const focusedRef = useRef(false)
   const blurTimerRef = useRef<number | null>(null)
+  const listDrag = useRef({ y: 0, moved: false })
 
   const debouncedLocation = useDebounce(location, 220)
 
@@ -326,14 +327,24 @@ export function MobileSearch({
           </div>
         </form>
         {isDropdownOpen && suggestions.length > 0 ? (
-          <ul className="pointer-events-auto mt-2 max-h-60 overflow-y-auto rounded-xl border border-zinc-100 bg-white shadow-xl">
+          <ul
+            className="pointer-events-auto mt-2 max-h-60 overflow-y-auto overscroll-contain rounded-xl border border-zinc-100 bg-white shadow-xl [touch-action:pan-y] [-webkit-overflow-scrolling:touch]"
+            onPointerDown={(event) => {
+              listDrag.current = { y: event.clientY, moved: false }
+              event.stopPropagation()
+            }}
+            onPointerMove={(event) => {
+              if (Math.abs(event.clientY - listDrag.current.y) > 8) listDrag.current.moved = true
+            }}
+            onWheel={(event) => event.stopPropagation()}
+          >
             {suggestions.map((sug, index) => (
               <li key={`${sug.type}-${sug.text}-${index}`}>
                 <button
                   type="button"
                   className="flex w-full items-center gap-2 border-b border-zinc-50 px-4 py-3 text-left text-sm font-medium text-zinc-700 last:border-0"
-                  onPointerDown={(event) => {
-                    event.preventDefault()
+                  onClick={() => {
+                    if (listDrag.current.moved) return
                     pickSuggestion(sug.text)
                   }}
                 >
