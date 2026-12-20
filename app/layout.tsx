@@ -43,6 +43,8 @@ export const metadata: Metadata = {
     "private driver Sri Lanka",
     "Colombo airport transfer",
     "Sri Lanka hotels",
+    "Sri Lanka events",
+    "Sri Lanka festivals",
     "IslandFull",
   ],
   manifest: "/manifest.json",

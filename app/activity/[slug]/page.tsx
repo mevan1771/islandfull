@@ -5,6 +5,8 @@ import { notFound } from "next/navigation"
 import { MapPin } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { BookingDrawer } from "@/components/activity/BookingDrawer"
+import { EventInfoPanel } from "@/components/events/EventInfoPanel"
+import { formatEventWhen, isTicketedEvent, parseEventDateIso } from "@/lib/events"
 import { ActivityReviews } from "@/components/activity/ActivityReviews"
 import { ActivityMap } from "@/components/activity/ActivityMap"
 import { ActivityGallery } from "@/components/activity/ActivityGallery"
@@ -148,6 +150,11 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
     let nearbyTours: any[] = [];
     let blockedDates: string[] = [];
     const isPlace = activity.category_type === "place";
+    const isEvent = activity.category_type === "event";
+    const eventTicketed = isEvent
+        ? isTicketedEvent(activity.duration, activity.booking_type, activity.event_ticketed)
+        : false
+    const eventDateIso = parseEventDateIso(activity.duration)
 
     if (activity) {
         if (isPlace) {
@@ -179,6 +186,16 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
                 const here = (activity.location || "").toLowerCase()
                 return here && loc.includes(here)
             }).slice(0, 8)
+        } else if (isEvent) {
+            const { data: moreEvents } = await supabase
+                .from("activities")
+                .select("id, title, slug, location, duration, price_usd, price_suffix, card_image_url, cover_image_url, is_hidden_gem, max_capacity, pricing_model, pricing_tiers, allow_offers, reviews(rating)")
+                .eq("category_type", "event")
+                .eq("status", "published")
+                .eq("is_paused_by_host", false)
+                .neq("id", activity.id)
+                .limit(4)
+            if (moreEvents) moreActivities = moreEvents
         } else if (activity.host_id) {
             const { data: moreData } = await supabase
                 .from('activities')
@@ -207,8 +224,6 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
 
     const allBlackoutDates = [...(activity?.blackout_dates || []), ...blockedDates];
 
-    const isEvent = activity.category_type === 'event';
-
     const upgradeUnsplashUrl = (url: string) => {
         if (!url) return "";
         if (url.includes('images.unsplash.com')) {
@@ -230,7 +245,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
                 data={[
                     breadcrumbJsonLd([
                         { name: "Home", path: "/" },
-                        { name: activity.location || "Tours", path: "/destinations" },
+                        { name: isEvent ? "Events" : activity.location || "Tours", path: isEvent ? "/events" : "/destinations" },
                         { name: activity.title, path: `/activity/${slug}` },
                     ]),
                     listingProductJsonLd({
@@ -272,7 +287,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
                         <ActivityMetaBar
                         tourId={activity.id}
                         location={activity.location}
-                        duration={activity.duration}
+                        duration={isEvent ? formatEventWhen(activity.duration) : activity.duration}
                         capacityLabel={
                             activity.min_guests && activity.min_guests > 1
                                 ? `${activity.min_guests}-${activity.max_capacity}`
@@ -286,13 +301,13 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
                             activity.deal_end_date &&
                             new Date(activity.deal_end_date) > new Date()
                         )}
-                        hideCapacity={isPlace}
+                        hideCapacity={isPlace || isEvent}
                     />
                     </div>
 
                     {/* Description */}
                     <section>
-                        <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-2">{isPlace ? "About this place" : "About this experience"}</h2>
+                        <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-2">{isPlace ? "About this place" : isEvent ? "About this night" : "About this experience"}</h2>
                         <div className="text-left text-slate-600/80 leading-relaxed text-sm md:text-lg font-medium space-y-3 [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:mt-4 [&>ul>li]:pl-1 [&>ul>li]:my-1 [&>ul>li::marker]:text-rose-500 [&>strong]:text-slate-700/80 [&>strong]:font-bold [&>p]:mb-2">
                             <ReactMarkdown>{activity.description}</ReactMarkdown>
                         </div>
@@ -375,6 +390,13 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
                                     </div>
                                 )}
                             </div>
+                        ) : isEvent && !eventTicketed ? (
+                            <EventInfoPanel
+                                title={activity.title}
+                                location={activity.location}
+                                duration={activity.duration}
+                                checkoutSlot="desktop"
+                            />
                         ) : (
                         <BookingDrawer
                             activityId={activity.id}
@@ -403,6 +425,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
                             priceSuffix={activity.price_suffix}
                             allowOffers={!!activity.allow_offers}
                             checkoutSlot="desktop"
+                            lockedDate={isEvent ? eventDateIso : null}
                         />
                         )}
                     </div>
@@ -416,6 +439,8 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
                         <h2 className="text-lg sm:text-xl font-bold text-gray-900 mt-8 mb-3">
                             {isPlace
                                 ? "Tours nearby"
+                                : isEvent
+                                ? "More nights"
                                 : `More from ${activity.hosts?.name || activity.provider_name}`}
                         </h2>
                         <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
@@ -432,7 +457,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
                                         title={d.title}
                                         slug={d.slug}
                                         location={d.location}
-                                        duration={d.duration}
+                                        duration={isEvent ? formatEventWhen(d.duration) : d.duration}
                                         priceUsd={d.price_usd}
                                         coverImage={d.card_image_url || d.cover_image_url || '/placeholder.jpg'}
                                         isHiddenGem={d.is_hidden_gem}
@@ -451,6 +476,14 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
             {/* Mobile Booking Widget (Sticky Bottom) */}
             {!isPlace && (
             <div className="lg:hidden">
+                {isEvent && !eventTicketed ? (
+                <EventInfoPanel
+                    title={activity.title}
+                    location={activity.location}
+                    duration={activity.duration}
+                    checkoutSlot="mobile"
+                />
+                ) : (
                 <BookingDrawer
                     activityId={activity.id}
                     title={activity.title}
@@ -478,7 +511,9 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
                     priceSuffix={activity.price_suffix}
                     allowOffers={!!activity.allow_offers}
                     checkoutSlot="mobile"
+                    lockedDate={isEvent ? eventDateIso : null}
                 />
+                )}
             </div>
             )}
         </div>

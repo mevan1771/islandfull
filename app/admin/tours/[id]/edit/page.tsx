@@ -43,7 +43,7 @@ export default async function EditTourPage({ params }: { params: Promise<{ id: s
           initialData={tour}
           cancellationTiers={cancellationTiers || []}
           existingLocations={existingLocations}
-          lockCategory={tour.category_type === "place" ? "place" : undefined}
+          lockCategory={tour.category_type === "place" ? "place" : tour.category_type === "event" ? "event" : undefined}
         />
       </div>
     </div>

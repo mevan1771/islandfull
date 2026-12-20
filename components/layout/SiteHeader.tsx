@@ -280,6 +280,7 @@ export default function SiteHeader() {
                             { href: "/?vertical=tour", label: "Tour", vertical: "tour" },
                             { href: "/transport", label: "Transport", vertical: "transport" },
                             { href: "/?vertical=hotel", label: "Hotels", vertical: "hotel" },
+                            { href: "/events", label: "Events" },
                             { href: "/destinations", label: "Destinations" },
                             { href: "/trips", label: "Trips" },
                             { href: "/contact", label: "Contact Us" },
@@ -316,7 +317,7 @@ export default function SiteHeader() {
                                         markHomeArriveTop()
                                     }
                                 }}
-                                className={`w-[7rem] shrink-0 flex items-center justify-center px-1 py-1.5 rounded-full whitespace-nowrap ${
+                                className={`w-[6.5rem] shrink-0 flex items-center justify-center px-1 py-1.5 rounded-full whitespace-nowrap ${
                                     isActive ? activeClass : hoverColor
                                 }`}
                             >

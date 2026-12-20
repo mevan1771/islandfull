@@ -15,6 +15,7 @@ import { ImageCropperModal } from "./ImageCropperModal"
 import imageCompression from 'browser-image-compression'
 import { locationSelectOptions } from "@/lib/locations"
 import { hostOffers } from "@/lib/host-services"
+import { composeEventDuration, isTicketedEvent, parseEventDateIso, parseEventTime } from "@/lib/events"
 
 const TOTAL_STEPS = 5;
 
@@ -32,7 +33,13 @@ export default function TourForm({ categories, initialData, cancellationTiers = 
   // Commission & Category State
   const [categoryType, setCategoryType] = useState<string>(lockCategory || initialData?.category_type || "tour")
   const isPlace = categoryType === "place"
+  const isEvent = categoryType === "event"
   const [placeDuration, setPlaceDuration] = useState(initialData?.duration || "Visit anytime")
+  const [eventDate, setEventDate] = useState(parseEventDateIso(initialData?.duration) || "")
+  const [eventTime, setEventTime] = useState(parseEventTime(initialData?.duration) || "19:00")
+  const [eventTicketed, setEventTicketed] = useState(
+    isTicketedEvent(initialData?.duration, initialData?.booking_type, initialData?.event_ticketed)
+  )
   const [commissionRate, setCommissionRate] = useState<string>(initialData?.commission_rate?.toString() || "15")
   const [isCustomCommission, setIsCustomCommission] = useState<boolean>(initialData?.is_custom_commission || false)
   const [globalSettings, setGlobalSettings] = useState<Record<string, number>>({})
@@ -258,8 +265,14 @@ export default function TourForm({ categories, initialData, cancellationTiers = 
     }
 
     if (result.success) {
-      alert(isPlace ? (isEditing ? "Place updated." : "Place published.") : (isEditing ? "Tour updated successfully!" : "Tour published successfully to IslandFull!"))
-      router.push(isPlace ? "/admin/places" : "/admin/tours")
+      alert(
+        isPlace
+          ? (isEditing ? "Place updated." : "Place published.")
+          : isEvent
+          ? (isEditing ? "Event updated." : "Event published.")
+          : (isEditing ? "Tour updated successfully!" : "Tour published successfully to IslandFull!")
+      )
+      router.push(isPlace ? "/admin/places" : isEvent ? "/admin/events" : "/admin/tours")
     } else {
       setError(result.error || (isEditing ? "Failed to update tour" : "Failed to create tour"))
       setIsSubmitting(false)
@@ -416,7 +429,7 @@ export default function TourForm({ categories, initialData, cancellationTiers = 
       {/* Header & Progress Indicator */}
       <div className="flex items-center gap-4 mb-8">
         <Link
-          href={isPlace ? "/admin/places" : "/admin/tours"}
+          href={isPlace ? "/admin/places" : isEvent ? "/admin/events" : "/admin/tours"}
           className="p-3 bg-white border border-zinc-200 rounded-2xl hover:bg-zinc-50 hover:border-zinc-300 transition-all shadow-sm group"
         >
           <ArrowLeft className="w-5 h-5 text-zinc-500 group-hover:text-zinc-900 transition-colors" />
@@ -426,6 +439,8 @@ export default function TourForm({ categories, initialData, cancellationTiers = 
             <h1 className="text-2xl font-black text-zinc-900 tracking-tight">
               {isPlace
                 ? (isEditing ? "Edit Place" : "Add a Must see place")
+                : isEvent
+                ? (isEditing ? "Edit Event" : "Add a one-day event")
                 : (isEditing ? "Edit Tour" : "Create New Tour")}
             </h1>
             <span className="text-sm font-bold text-zinc-400 tracking-wider uppercase">Step {uiStep} of {uiTotal}</span>
@@ -454,6 +469,22 @@ export default function TourForm({ categories, initialData, cancellationTiers = 
             <input type="hidden" name="duration" value={placeDuration} />
           </>
         )}
+        {isEvent && (
+          <>
+            {lockCategory === "event" ? <input type="hidden" name="category_type" value="event" /> : null}
+            <input type="hidden" name="duration" value={composeEventDuration(eventDate, eventTime, eventTicketed)} />
+            <input type="hidden" name="booking_type" value="single_day" />
+            <input type="hidden" name="event_ticketed" value={eventTicketed ? "true" : "false"} />
+            {!eventTicketed ? (
+              <>
+                <input type="hidden" name="price_usd" value="0" />
+                <input type="hidden" name="min_guests" value="1" />
+                <input type="hidden" name="max_capacity" value="99" />
+                <input type="hidden" name="pricing_model" value="flat_rate" />
+              </>
+            ) : null}
+          </>
+        )}
         {error && (
           <div className="mb-8 bg-red-50 text-red-600 p-5 rounded-2xl border border-red-100 font-semibold flex items-center gap-3">
             <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
@@ -479,11 +510,59 @@ export default function TourForm({ categories, initialData, cancellationTiers = 
                   name="title"
                   type="text"
                   defaultValue={initialData?.title}
-                  placeholder={isPlace ? "e.g. Hummanaya Blowhole" : "e.g. Secret Sunset Surf Lesson"}
+                      placeholder={isPlace ? "e.g. Hummanaya Blowhole" : isEvent ? "e.g. Unawatuna Full Moon Beach Party" : "e.g. Secret Sunset Surf Lesson"}
                   className="w-full h-14 px-5 rounded-2xl border-2 border-zinc-100 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 outline-none transition-all font-medium text-lg text-zinc-900 placeholder:text-zinc-300"
                   required
                 />
               </div>
+
+              {isEvent && (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="space-y-3">
+                      <label className="flex items-center gap-2 text-sm font-bold text-zinc-800 tracking-wide uppercase">
+                        <CalendarDays className="w-4 h-4 text-rose-500" />
+                        Event date
+                      </label>
+                      <input
+                        type="date"
+                        value={eventDate}
+                        onChange={(e) => setEventDate(e.target.value)}
+                        className="w-full h-14 px-5 rounded-2xl border-2 border-zinc-100 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 outline-none transition-all font-medium text-lg text-zinc-900"
+                        required
+                      />
+                    </div>
+                    <div className="space-y-3">
+                      <label className="flex items-center gap-2 text-sm font-bold text-zinc-800 tracking-wide uppercase">
+                        <Clock className="w-4 h-4 text-rose-500" />
+                        Start time
+                      </label>
+                      <input
+                        type="time"
+                        value={eventTime}
+                        onChange={(e) => setEventTime(e.target.value)}
+                        className="w-full h-14 px-5 rounded-2xl border-2 border-zinc-100 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 outline-none transition-all font-medium text-lg text-zinc-900"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setEventTicketed((v) => !v)}
+                    className={`w-full text-left p-4 rounded-2xl border-2 transition ${
+                      eventTicketed ? "border-rose-200 bg-rose-50" : "border-zinc-100 bg-zinc-50"
+                    }`}
+                  >
+                    <span className="block font-bold text-zinc-900">
+                      {eventTicketed ? "Tickets / booking" : "Details only — no calendar"}
+                    </span>
+                    <span className="block text-sm text-zinc-600 mt-1">
+                      {eventTicketed
+                        ? "Guests pick guest count and reserve this one night. Date is locked."
+                        : "Show the night, time, and story. WhatsApp for questions — no Reserve button."}
+                    </span>
+                  </button>
+                </div>
+              )}
 
               {isPlace && (
                 <div className="space-y-3">
@@ -545,6 +624,7 @@ export default function TourForm({ categories, initialData, cancellationTiers = 
               {!isPlace && (
               <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                {lockCategory !== "event" ? (
                 <div className="space-y-3">
                   <label className="flex items-center gap-2 text-sm font-bold text-zinc-800 tracking-wide uppercase">
                     <List className="w-4 h-4 text-rose-500" />
@@ -562,6 +642,17 @@ export default function TourForm({ categories, initialData, cancellationTiers = 
                     <option value="transport">Transport</option>
                   </select>
                 </div>
+                ) : (
+                  <div className="space-y-3">
+                    <label className="flex items-center gap-2 text-sm font-bold text-zinc-800 tracking-wide uppercase">
+                      <List className="w-4 h-4 text-rose-500" />
+                      Vertical
+                    </label>
+                    <div className="h-14 px-5 rounded-2xl border-2 border-zinc-100 bg-zinc-50 flex items-center font-medium text-lg text-zinc-700">
+                      Event · one day only
+                    </div>
+                  </div>
+                )}
 
                 <div className="space-y-3">
                   <label className="flex items-center gap-2 text-sm font-bold text-zinc-800 tracking-wide uppercase">
@@ -592,6 +683,7 @@ export default function TourForm({ categories, initialData, cancellationTiers = 
                 </div>
               </div>
 
+              {!isEvent && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                 <div className="space-y-3">
                   <label className="flex items-center gap-2 text-sm font-bold text-zinc-800 tracking-wide uppercase">
@@ -611,6 +703,7 @@ export default function TourForm({ categories, initialData, cancellationTiers = 
                 </div>
 
               </div>
+              )}
               </>
               )}
 
@@ -751,6 +844,7 @@ export default function TourForm({ categories, initialData, cancellationTiers = 
 
             <div className="space-y-8">
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-8">
+                {!isEvent && (
                 <div className="space-y-3">
                   <label className="flex items-center gap-2 text-sm font-bold text-zinc-800 tracking-wide uppercase">
                     <Clock className="w-4 h-4 text-rose-500" />
@@ -765,7 +859,16 @@ export default function TourForm({ categories, initialData, cancellationTiers = 
                     required
                   />
                 </div>
+                )}
 
+                {isEvent && !eventTicketed && (
+                  <p className="sm:col-span-4 text-sm text-zinc-500 bg-zinc-50 border border-zinc-100 rounded-2xl p-4">
+                    Details-only nights skip tickets and the booking calendar. Guests WhatsApp you from the event page.
+                  </p>
+                )}
+
+                {(!isEvent || eventTicketed) && (
+                <>
                 <div className="space-y-3">
                   <label className="flex items-center gap-2 text-sm font-bold text-zinc-800 tracking-wide uppercase">
                     <Users className="w-4 h-4 text-rose-500" />
@@ -813,8 +916,11 @@ export default function TourForm({ categories, initialData, cancellationTiers = 
                     <option value="7">1 Week</option>
                   </select>
                 </div>
+                </>
+                )}
               </div>
 
+              {(!isEvent || eventTicketed) && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                 <div className="space-y-3">
                   <label className="flex items-center gap-2 text-sm font-bold text-zinc-800 tracking-wide uppercase">
@@ -882,6 +988,7 @@ export default function TourForm({ categories, initialData, cancellationTiers = 
                   </select>
                 </div>
               </div>
+              )}
 
               {!isPlace && categoryType !== "event" && (
                 <label className="flex items-start gap-3 p-4 rounded-2xl border-2 border-zinc-100 bg-white cursor-pointer">

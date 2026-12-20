@@ -11,7 +11,7 @@ export default async function NewTourPage({
   searchParams: Promise<{ type?: string }>
 }) {
   const { type } = await searchParams
-  const lockCategory = type === "place" ? "place" : undefined
+  const lockCategory = type === "place" ? "place" : type === "event" ? "event" : undefined
   const { data: categories } = await supabase
     .from('categories')
     .select('*')

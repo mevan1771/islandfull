@@ -60,6 +60,7 @@ function HomeVerticalBarInner() {
   const searchParams = useSearchParams()
   const onHome = pathname === "/" || pathname === "/transport"
   const onExplore = pathname.startsWith("/destinations")
+  const onEvents = pathname.startsWith("/events")
   const onMap = pathname.startsWith("/map")
   const urlVertical: VerticalId = verticalFromLocation(pathname, searchParams.get("vertical"))
   const setBrowseVertical = useHomeBrowseStore((s) => s.setVertical)
@@ -75,6 +76,7 @@ function HomeVerticalBarInner() {
     router.prefetch("/map")
     router.prefetch("/trips")
     router.prefetch("/destinations")
+    router.prefetch("/events")
     router.prefetch("/?vertical=tour")
     router.prefetch("/transport")
     router.prefetch("/?vertical=hotel")
@@ -106,7 +108,7 @@ function HomeVerticalBarInner() {
       }`}
       aria-label="Browse"
     >
-      <div className="grid grid-cols-5">
+      <div className="grid grid-cols-6">
         {VERTICALS.map(({ id, label, src }) => {
           const selected = onHome && active === id
           return (
@@ -124,6 +126,17 @@ function HomeVerticalBarInner() {
             </button>
           )
         })}
+        <Link
+          href="/events"
+          prefetch
+          className={`${tapClass} ${onEvents ? "text-zinc-900" : "text-zinc-400"}`}
+          aria-current={onEvents ? "page" : undefined}
+        >
+          <span className={`flex h-9 w-9 items-center justify-center text-xl ${onEvents ? "scale-110" : ""}`}>🎉</span>
+          <span className={`text-[10px] leading-none tracking-wide ${onEvents ? "font-bold" : "font-semibold"}`}>
+            Events
+          </span>
+        </Link>
         <Link
           href="/destinations"
           prefetch

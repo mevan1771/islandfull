@@ -20,6 +20,7 @@ export default function SiteFooter() {
           <div>
             <h3 className="font-bold text-zinc-900 mb-2 md:mb-4">Get around Sri Lanka</h3>
             <ul className="space-y-1 md:space-y-3">
+              <li><Link href="/events" className="text-zinc-500 hover:text-zinc-900 text-sm transition-colors">Events</Link></li>
               <li><Link href="/transport" className="text-zinc-500 hover:text-zinc-900 text-sm transition-colors">Transport</Link></li>
               <li><Link href="/transport/getting-around-sri-lanka" className="text-zinc-500 hover:text-zinc-900 text-sm transition-colors">How to get around</Link></li>
               <li><Link href="/transport/private-driver" className="text-zinc-500 hover:text-zinc-900 text-sm transition-colors">Private driver</Link></li>

@@ -21,7 +21,7 @@ export default async function AdminEventsDashboard() {
             <p className="text-zinc-500 mt-1">Manage your event catalog and onboard new organizers.</p>
           </div>
           <Link
-            href="/admin/tours/new"
+            href="/admin/tours/new?type=event"
             className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white rounded-xl font-bold shadow-lg shadow-rose-500/20 transition-all active:scale-95 text-sm"
           >
             <Plus className="w-4 h-4" />

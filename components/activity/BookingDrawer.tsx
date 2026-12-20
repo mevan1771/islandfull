@@ -52,6 +52,7 @@ interface BookingDrawerProps {
   priceSuffix?: string | null
   allowOffers?: boolean
   checkoutSlot?: "desktop" | "mobile"
+  lockedDate?: string | null
 }
 
 export function BookingDrawer({
@@ -81,6 +82,7 @@ export function BookingDrawer({
   priceSuffix,
   allowOffers = false,
   checkoutSlot,
+  lockedDate = null,
 }: BookingDrawerProps) {
   const { isSignedIn, user } = useUser()
   const searchParams = useSearchParams()
@@ -119,7 +121,7 @@ export function BookingDrawer({
     (categoryType === 'transport' && bookingType !== 'point_to_point')
 
   // Form state
-  const [date, setDate] = useState(isDateRange ? "" : initialTripDate)
+  const [date, setDate] = useState(isDateRange ? "" : (lockedDate || initialTripDate))
   const [dateRange, setDateRange] = useState<DateRange | undefined>(() => {
     if (!isDateRange || !initialTripDate) return undefined
     const from = parse(initialTripDate, "yyyy-MM-dd", new Date())
@@ -146,6 +148,10 @@ export function BookingDrawer({
   const [appliedPromo, setAppliedPromo] = useState<string | null>(null)
   const [discountUsd, setDiscountUsd] = useState(0)
   const [isApplyingPromo, setIsApplyingPromo] = useState(false)
+
+  useEffect(() => {
+    if (lockedDate) setDate(lockedDate)
+  }, [lockedDate])
 
   useEffect(() => {
     if (!mounted) return
@@ -472,6 +478,12 @@ export function BookingDrawer({
           </div>
 
           {/* Desktop Only: Inline Calendar */}
+          {lockedDate ? (
+            <div className="hidden md:block border-t border-zinc-100 pt-4 mt-2 text-sm text-zinc-600">
+              <p className="font-bold text-zinc-900">This night only</p>
+              <p className="mt-1">{format(parse(lockedDate, "yyyy-MM-dd", new Date()), "EEEE d MMMM yyyy")}</p>
+            </div>
+          ) : (
           <div className="hidden md:flex justify-center border-t border-zinc-100 pt-4 mt-2">
             {isDateRange ? (
               <DayPicker
@@ -513,6 +525,7 @@ export function BookingDrawer({
               />
             )}
           </div>
+          )}
 
           <div className="hidden md:flex items-center gap-2 mt-4 w-full">
             {allowOffers && (
@@ -594,10 +607,10 @@ export function BookingDrawer({
                       <div className="space-y-1 col-span-1 md:col-span-2">
                         <label className="text-xs font-bold text-zinc-800 flex items-center gap-1.5 uppercase tracking-wide">
                           <CalendarDays className="w-3.5 h-3.5 text-rose-500" />
-                          Travel Date
+                          {lockedDate ? "Event date" : "Travel Date"}
                         </label>
                         {/* Desktop View: Static Readonly Date */}
-                        <div className={`${acceptedOffer ? "flex" : "hidden md:flex"} w-full h-10 px-4 rounded-xl border border-zinc-200 bg-zinc-50 items-center justify-between cursor-not-allowed`}>
+                        <div className={`${acceptedOffer || lockedDate ? "flex" : "hidden md:flex"} w-full h-10 px-4 rounded-xl border border-zinc-200 bg-zinc-50 items-center justify-between cursor-not-allowed`}>
                           <span className="font-medium text-sm text-zinc-900">
                             {isDateRange
                               ? (dateRange?.from && dateRange?.to ? formatDateRangeWithDays(dateRange.from, dateRange.to, "PP") : "No dates selected")
@@ -607,7 +620,7 @@ export function BookingDrawer({
                         </div>
 
                         {/* Mobile View: Interactive Popover Calendar */}
-                        <div className={acceptedOffer ? "hidden" : "md:hidden"}>
+                        <div className={acceptedOffer || lockedDate ? "hidden" : "md:hidden"}>
                           <Popover.Root>
                             <Popover.Trigger asChild>
                               <button
