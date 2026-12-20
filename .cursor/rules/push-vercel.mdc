@@ -1,0 +1,13 @@
+---
+description: Always commit and push origin/main so Vercel production updates
+alwaysApply: true
+---
+
+# Ship to Vercel on every change
+
+After any site/code change that should go live, commit on `main` and `git push origin HEAD` (or `origin main`) in the same turn. Do not wait to be asked "did you push?".
+
+- Never force-push.
+- Do not commit `.env`, `.env.local`, onboard scripts, bank details, or `public/images/Temp/`.
+- Dummy/database-only work does not need a git push unless code also changed.
+- After push, Vercel production tracks `origin/main` — mention that the deploy is on its way.
