@@ -75,10 +75,14 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
   const firstWeekendIso = days.find((d) => isSaturday(d) || isSunday(d))
   const firstWeekendKey = firstWeekendIso ? isoOf(firstWeekendIso) : ""
 
+  const weekendBtnClass = `h-8 px-3 rounded-full text-xs font-semibold border ${
+    weekend && !day ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-[#EBEBEB]"
+  }`
+
   return (
     <div className="relative min-w-0">
-      <div className="flex items-center justify-between gap-3 mb-1">
-        <p className="text-[10px] md:text-xs font-extrabold uppercase text-gray-800 tracking-wider">When</p>
+      <div className="hidden md:flex items-center justify-between gap-3 mb-1">
+        <p className="text-xs font-extrabold uppercase text-gray-800 tracking-wider">When</p>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -86,9 +90,7 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
               setWeekend(true)
               setTripDate("")
             }}
-            className={`h-8 px-3 rounded-full text-xs font-semibold border ${
-              weekend && !day ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-[#EBEBEB]"
-            }`}
+            className={weekendBtnClass}
           >
             This weekend
           </button>
@@ -108,10 +110,10 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
       </div>
 
       {peek.left ? (
-        <div className="pointer-events-none absolute inset-y-8 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 md:inset-y-8 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent" />
       ) : null}
       {peek.right ? (
-        <div className="pointer-events-none absolute inset-y-8 right-0 z-10 w-10 bg-gradient-to-l from-white to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 md:inset-y-8 right-0 z-10 w-10 bg-gradient-to-l from-white to-transparent" />
       ) : null}
 
       <div
@@ -137,7 +139,29 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
           drag.current.active = false
         }}
       >
-        <div className="pointer-events-none absolute left-8 right-8 top-[2.55rem] h-px bg-[#EBEBEB]" />
+        <div className="pointer-events-none absolute left-8 right-8 top-[2.55rem] hidden h-px bg-[#EBEBEB] md:block" />
+        <button
+          type="button"
+          onClick={() => {
+            setWeekend(true)
+            setTripDate("")
+          }}
+          className={`md:hidden relative z-[1] mr-1 shrink-0 self-center ${weekendBtnClass}`}
+        >
+          Weekend
+        </button>
+        {!allActive ? (
+          <button
+            type="button"
+            onClick={() => {
+              clearWhen()
+              setTripDate("")
+            }}
+            className="md:hidden relative z-[1] mr-1 shrink-0 self-center text-xs font-semibold text-zinc-500"
+          >
+            Clear
+          </button>
+        ) : null}
         {days.map((date, index) => {
           const iso = isoOf(date)
           const count = counts.get(iso) || 0
@@ -166,10 +190,10 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
                   setTripDate(iso)
                 }
               }}
-              className="relative z-[1] shrink-0 w-[3.15rem] md:w-[3.4rem] flex flex-col items-center gap-1 py-0.5 touch-manipulation select-none"
+              className="relative z-[1] shrink-0 w-[2.85rem] md:w-[3.4rem] flex flex-col items-center gap-0.5 md:gap-1 py-0 md:py-0.5 touch-manipulation select-none"
             >
               <span
-                className={`h-3 text-[9px] font-bold uppercase tracking-wide ${
+                className={`hidden md:block h-3 text-[9px] font-bold uppercase tracking-wide ${
                   showMonth ? "text-zinc-400" : "text-transparent"
                 }`}
               >

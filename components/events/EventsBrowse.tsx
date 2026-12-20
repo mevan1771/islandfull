@@ -57,7 +57,7 @@ export function EventsBrowse({ events, categories = [] }: Props) {
 
       <section className="bg-white pt-3 pb-16 md:pt-6 md:pb-8">
         <div className={PAGE_SHELL}>
-          <div className="mb-4 md:mb-5">
+          <div className="mb-2 md:mb-5">
             <EventTimeline events={events} />
           </div>
           {visible.length === 0 ? (
