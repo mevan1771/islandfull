@@ -1,10 +1,12 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { Loader2 } from "lucide-react"
 import { sendIntroEmail } from "@/app/actions/intro-email"
 
 export default function SendIntroEmailForm() {
+  const router = useRouter()
   const [firstName, setFirstName] = useState("")
   const [toEmail, setToEmail] = useState("")
   const [sending, setSending] = useState(false)
@@ -19,6 +21,7 @@ export default function SendIntroEmailForm() {
       setStatus({ type: "success", msg: `Sent to ${toEmail.trim().toLowerCase()}.` })
       setFirstName("")
       setToEmail("")
+      router.refresh()
     } else {
       setStatus({ type: "error", msg: res.error || "Failed to send." })
     }

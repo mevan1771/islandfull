@@ -4,7 +4,15 @@ import React from "react"
 import { Resend } from "resend"
 import { render } from "@react-email/components"
 import { createClient } from "@/utils/supabase/server"
+import { supabaseAdmin } from "@/lib/supabase"
 import { IntroIslandFullEmail } from "@/components/emails/IntroIslandFullEmail"
+
+export type IntroEmailSend = {
+  id: string
+  first_name: string
+  to_email: string
+  created_at: string
+}
 
 const LIVE = "https://islandfull.com"
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -41,6 +49,10 @@ export async function sendIntroEmail(input: { firstName: string; toEmail: string
     )
 
     const resend = new Resend(process.env.RESEND_API_KEY)
+    const staffClient = await createClient()
+    const {
+      data: { user },
+    } = await staffClient.auth.getUser()
     const { error } = await resend.emails.send({
       from: "IslandFull <info@islandfull.com>",
       replyTo: "info@islandfull.com",
@@ -54,9 +66,34 @@ export async function sendIntroEmail(input: { firstName: string; toEmail: string
       return { success: false, error: error.message || "Failed to send." }
     }
 
+    const { error: logError } = await supabaseAdmin.from("intro_email_sends").insert({
+      first_name: firstName,
+      to_email: toEmail,
+      sent_by: user?.id || null,
+    })
+    if (logError) console.error("Intro email log error:", logError)
+
     return { success: true }
   } catch (err: unknown) {
     console.error("Failed to send intro email:", err)
     return { success: false, error: err instanceof Error ? err.message : "Failed to send." }
   }
+}
+
+export async function listIntroEmailSends(): Promise<IntroEmailSend[]> {
+  const allowed = await requireStaff()
+  if (!allowed) return []
+
+  const { data, error } = await supabaseAdmin
+    .from("intro_email_sends")
+    .select("id, first_name, to_email, created_at")
+    .order("created_at", { ascending: false })
+    .limit(200)
+
+  if (error) {
+    console.error("Intro email log fetch error:", error)
+    return []
+  }
+
+  return (data || []) as IntroEmailSend[]
 }
