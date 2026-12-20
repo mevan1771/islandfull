@@ -66,7 +66,7 @@ export function HomeCategoryChips({
 
   const mapOpen = useExploreMapStore((s) => s.open)
   const tight = compact || mapOpen
-  const iconBox = tight ? "h-10 w-10 md:h-12 md:w-12" : "h-11 w-11 md:h-16 md:w-16 xl:h-20 xl:w-20"
+  const iconBox = tight ? "h-12 w-12 md:h-12 md:w-12" : "h-14 w-14 md:h-16 md:w-16 xl:h-20 xl:w-20"
   const scrollerRef = useRef<HTMLDivElement>(null)
   const drag = useRef({ active: false, moved: false, x: 0, left: 0 })
   const [peek, setPeek] = useState({ left: false, right: false })
@@ -113,7 +113,7 @@ export function HomeCategoryChips({
     <div
       ref={scrollerRef}
       data-lenis-prevent
-      className="flex w-full min-w-0 overflow-x-auto flex-nowrap items-end gap-2 md:gap-3 snap-x snap-mandatory cursor-grab active:cursor-grabbing hide-scrollbar py-1.5"
+      className="flex w-full min-w-0 overflow-x-auto flex-nowrap items-end gap-2.5 md:gap-3 snap-x snap-mandatory cursor-grab active:cursor-grabbing hide-scrollbar py-1.5"
       onPointerDown={(event) => {
         const el = scrollerRef.current
         if (!el || event.pointerType === "touch") return
@@ -159,7 +159,7 @@ export function HomeCategoryChips({
               }
               goToCategory(cat.id)
             }}
-            className="group flex flex-col items-center justify-end shrink-0 snap-start min-w-[3.5rem] px-1 cursor-pointer touch-manipulation select-none"
+            className="group flex flex-col items-center justify-end shrink-0 snap-start min-w-[4rem] px-1 cursor-pointer touch-manipulation select-none"
           >
             <span
               className={`flex ${iconBox} items-center justify-center transition-transform duration-200 ease-out group-hover:scale-110 group-active:scale-95 ${
@@ -180,7 +180,7 @@ export function HomeCategoryChips({
               )}
             </span>
             <span
-              className={`mt-0.5 md:mt-1 max-w-[4.5rem] md:max-w-[5.25rem] truncate text-[11px] md:text-sm leading-tight ${
+              className={`mt-1 max-w-[5rem] md:max-w-[5.25rem] truncate text-xs md:text-sm leading-tight ${
                 current ? "font-bold text-zinc-900" : "font-medium text-zinc-500"
               }`}
             >

@@ -65,7 +65,7 @@ export function EventCategoryChips({
     }
   }, [chips.length])
 
-  const iconBox = "h-11 w-11 md:h-16 md:w-16 xl:h-20 xl:w-20"
+  const iconBox = "h-14 w-14 md:h-16 md:w-16 xl:h-20 xl:w-20"
 
   return (
     <div className="relative min-w-0">
@@ -78,7 +78,7 @@ export function EventCategoryChips({
       <div
         ref={scrollerRef}
         data-lenis-prevent
-        className="flex w-full min-w-0 overflow-x-auto flex-nowrap items-end gap-2 md:gap-3 snap-x snap-mandatory cursor-grab active:cursor-grabbing hide-scrollbar py-1.5"
+        className="flex w-full min-w-0 overflow-x-auto flex-nowrap items-end gap-2.5 md:gap-3 snap-x snap-mandatory cursor-grab active:cursor-grabbing hide-scrollbar py-1.5"
         onPointerDown={(event) => {
           const el = scrollerRef.current
           if (!el || event.pointerType === "touch") return
@@ -113,7 +113,7 @@ export function EventCategoryChips({
                 }
                 go(cat.id)
               }}
-              className="group flex flex-col items-center justify-end shrink-0 snap-start min-w-[3.5rem] px-1 cursor-pointer touch-manipulation select-none"
+              className="group flex flex-col items-center justify-end shrink-0 snap-start min-w-[4rem] px-1 cursor-pointer touch-manipulation select-none"
             >
               <span
                 className={`flex ${iconBox} items-center justify-center transition-transform duration-200 ease-out group-hover:scale-110 group-active:scale-95 ${
@@ -126,7 +126,7 @@ export function EventCategoryChips({
                 ) : null}
               </span>
               <span
-                className={`mt-0.5 md:mt-1 max-w-[4.5rem] md:max-w-[5.25rem] truncate text-[11px] md:text-sm leading-tight ${
+                className={`mt-1 max-w-[5rem] md:max-w-[5.25rem] truncate text-xs md:text-sm leading-tight ${
                   on ? "font-bold text-zinc-900" : "font-medium text-zinc-500"
                 }`}
               >
