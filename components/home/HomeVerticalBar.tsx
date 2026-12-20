@@ -29,7 +29,8 @@ function isVertical(value: string | null): value is VerticalId {
 }
 
 const tapClass =
-  "flex flex-col items-center justify-center gap-0.5 h-16 cursor-pointer touch-manipulation select-none active:scale-[0.88] transition-transform duration-75"
+  "flex flex-col items-center justify-center gap-1 h-[4.75rem] cursor-pointer touch-manipulation select-none active:scale-[0.88] transition-transform duration-75"
+const labelClass = "text-xs leading-none tracking-wide"
 
 function BarIcon({ src, selected }: { src: string; selected: boolean }) {
   return (
@@ -40,7 +41,7 @@ function BarIcon({ src, selected }: { src: string; selected: boolean }) {
       alt=""
       width={72}
       height={72}
-      className={`h-9 w-9 bg-transparent object-contain mix-blend-multiply transition-transform duration-150 ${
+      className={`h-11 w-11 bg-transparent object-contain mix-blend-multiply transition-transform duration-150 ${
         selected ? "scale-110" : ""
       }`}
     />
@@ -137,7 +138,7 @@ function HomeVerticalBarInner() {
               className={`${tapClass} ${selected ? "text-zinc-900" : "text-zinc-400"}`}
             >
               <BarIcon src={src} selected={selected} />
-              <span className={`text-[10px] leading-none tracking-wide ${selected ? "font-bold" : "font-semibold"}`}>
+              <span className={`${labelClass} ${selected ? "font-bold" : "font-semibold"}`}>
                 {label}
               </span>
             </Link>
@@ -149,8 +150,8 @@ function HomeVerticalBarInner() {
           className={`${tapClass} ${onEvents ? "text-zinc-900" : "text-zinc-400"}`}
           aria-current={onEvents ? "page" : undefined}
         >
-          <span className={`flex h-9 w-9 items-center justify-center text-xl ${onEvents ? "scale-110" : ""}`}>🎉</span>
-          <span className={`text-[10px] leading-none tracking-wide ${onEvents ? "font-bold" : "font-semibold"}`}>
+          <span className={`flex h-11 w-11 items-center justify-center text-2xl ${onEvents ? "scale-110" : ""}`}>🎉</span>
+          <span className={`${labelClass} ${onEvents ? "font-bold" : "font-semibold"}`}>
             Events
           </span>
         </Link>
@@ -161,7 +162,7 @@ function HomeVerticalBarInner() {
           aria-current={onExplore ? "page" : undefined}
         >
           <BarIcon src={`/images/icons/Explore-icon.jpg?v=${ICON_V}`} selected={onExplore} />
-          <span className={`text-[10px] leading-none tracking-wide ${onExplore ? "font-bold" : "font-semibold"}`}>
+          <span className={`${labelClass} ${onExplore ? "font-bold" : "font-semibold"}`}>
             Explore
           </span>
         </Link>
@@ -174,7 +175,7 @@ function HomeVerticalBarInner() {
             aria-pressed={mapOpen}
           >
             <BarIcon src={`/images/icons/Map-icon.jpg?v=${ICON_V}`} selected={mapOpen} />
-            <span className={`text-[10px] leading-none tracking-wide ${mapOpen ? "font-bold" : "font-semibold"}`}>Map</span>
+            <span className={`${labelClass} ${mapOpen ? "font-bold" : "font-semibold"}`}>Map</span>
           </button>
         ) : (
           <Link
@@ -185,7 +186,7 @@ function HomeVerticalBarInner() {
             aria-current={onMap ? "page" : undefined}
           >
             <BarIcon src={`/images/icons/Map-icon.jpg?v=${ICON_V}`} selected={onMap} />
-            <span className={`text-[10px] leading-none tracking-wide ${onMap ? "font-bold" : "font-semibold"}`}>Map</span>
+            <span className={`${labelClass} ${onMap ? "font-bold" : "font-semibold"}`}>Map</span>
           </Link>
         )}
       </div>
