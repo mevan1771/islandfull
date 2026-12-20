@@ -105,12 +105,9 @@ export function MobileSearch({
   const [isFocused, setIsFocused] = useState(false)
   const mapOpen = useExploreMapStore((s) => s.open)
   const [stuck, setStuck] = useState(false)
-  const [atTop, setAtTop] = useState(true)
   const [tripSheet, setTripSheet] = useState<"date" | "guests" | null>(null)
   const stuckRef = useRef(false)
-  const atTopRef = useRef(true)
   const slotRef = useRef<HTMLDivElement>(null)
-  const chromeHidden = useMobileChromeStore((s) => s.hidden)
   const setStuckChrome = useMobileChromeStore((s) => s.setStuck)
   const lockChrome = useMobileChromeStore((s) => s.lock)
   const unlockChrome = useMobileChromeStore((s) => s.unlock)
@@ -148,9 +145,7 @@ export function MobileSearch({
   useEffect(() => {
     if (mapOpen) {
       stuckRef.current = false
-      atTopRef.current = true
       setStuck(false)
-      setAtTop(true)
       setStuckChrome(false)
       setSearchOpen(false)
       return
@@ -159,14 +154,7 @@ export function MobileSearch({
     const update = () => {
       if (useExploreMapStore.getState().open) return
       if (focusedRef.current) return
-      const y = window.scrollY
-      const nextAtTop = y <= 16
-      const nextStuck = y > 24
-      if (atTopRef.current !== nextAtTop) {
-        atTopRef.current = nextAtTop
-        setAtTop(nextAtTop)
-        if (nextAtTop) setSearchOpen(false)
-      }
+      const nextStuck = window.scrollY > 24
       if (stuckRef.current !== nextStuck) {
         stuckRef.current = nextStuck
         setStuck(nextStuck)
@@ -292,22 +280,22 @@ export function MobileSearch({
   }
 
   useEffect(() => {
-    if (!searchOpen || atTop) return
+    if (!searchOpen) return
     const id = window.setTimeout(() => searchInputRef.current?.focus(), 40)
     return () => window.clearTimeout(id)
-  }, [searchOpen, atTop])
+  }, [searchOpen])
 
-  const showPill = !mapOpen && (atTop || searchOpen || isFocused)
+  const showPill = !mapOpen && (searchOpen || isFocused)
 
   return (
     <>
       <div
         ref={slotRef}
         data-home-search-card
-        className={`sm:hidden ${mapOpen ? "hidden" : "h-[7rem]"}`}
+        className={`sm:hidden ${mapOpen ? "hidden" : "h-14"}`}
         aria-hidden
       />
-      {searchOpen && !atTop ? (
+      {searchOpen ? (
         <button
           type="button"
           aria-label="Close search"
@@ -318,17 +306,13 @@ export function MobileSearch({
       <div
         className={`sm:hidden fixed inset-x-0 z-[45] px-4 transition-transform duration-200 ease-out ${
           showPill
-            ? atTop
-              ? "top-14 translate-y-0 bg-[#F7F7F7] pt-2 pb-1"
-              : "top-14 translate-y-0 bg-transparent pt-2 pb-1"
+            ? "top-14 translate-y-0 bg-transparent pt-2 pb-1"
             : "top-14 -translate-y-[7rem] pointer-events-none bg-transparent pt-2 pb-0"
         }`}
       >
         <form
           onSubmit={handleSearch}
-          className={`pointer-events-auto bg-white rounded-full ${
-            atTop ? "shadow-[0_8px_24px_rgba(15,23,42,0.10)]" : "shadow-[0_8px_28px_rgba(15,23,42,0.18)]"
-          }`}
+          className="pointer-events-auto bg-white rounded-full shadow-[0_8px_28px_rgba(15,23,42,0.18)]"
         >
           <div className="flex min-w-0 items-center h-11 overflow-hidden rounded-full border border-zinc-200 pl-3.5 pr-1 gap-1 focus-within:border-rose-400">
             <MapPin className="w-4 h-4 text-zinc-400 shrink-0" />

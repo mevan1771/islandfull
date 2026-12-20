@@ -41,7 +41,6 @@ export default function SiteHeader() {
     const [allowMotion, setAllowMotion] = useState(false)
     const chromeHidden = useMobileChromeStore((s) => s.hidden)
     const setChromeHidden = useMobileChromeStore((s) => s.setHidden)
-    const chromeStuck = useMobileChromeStore((s) => s.stuck)
     const searchOpen = useMobileChromeStore((s) => s.searchOpen)
     const setSearchOpen = useMobileChromeStore((s) => s.setSearchOpen)
     const prevPathname = useRef(pathname)
@@ -328,7 +327,7 @@ export default function SiteHeader() {
                 </nav>
 
                 <div className="flex items-center gap-2 md:gap-4">
-                    {isListingHome && chromeStuck && !searchOpen ? (
+                    {isListingHome && !searchOpen && !exploreMapOpen ? (
                         <button
                             type="button"
                             onClick={() => setSearchOpen(true)}

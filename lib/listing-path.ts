@@ -11,9 +11,11 @@ export function listingsHref(
   patch?: Record<string, string | null>
 ) {
   const next = new URLSearchParams(currentSearch.toString())
-  if (pathname === "/events" || pathname.startsWith("/events")) {
+  const leaveEvents = Boolean(patch?.vertical && patch.vertical !== "event")
+  if ((pathname === "/events" || pathname.startsWith("/events")) && !leaveEvents) {
     if (patch) {
       for (const [key, value] of Object.entries(patch)) {
+        if (key === "vertical") continue
         if (!value) next.delete(key)
         else next.set(key, value)
       }
