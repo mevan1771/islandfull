@@ -72,6 +72,8 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
   }, [day, weekend])
 
   const allActive = !day && !weekend
+  const firstWeekendIso = days.find((d) => isSaturday(d) || isSunday(d))
+  const firstWeekendKey = firstWeekendIso ? isoOf(firstWeekendIso) : ""
 
   return (
     <div className="relative min-w-0">
@@ -139,15 +141,16 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
         {days.map((date, index) => {
           const iso = isoOf(date)
           const count = counts.get(iso) || 0
-          const active = day === iso
           const sat = isSaturday(date)
           const sun = isSunday(date)
+          const weekendHit = weekend && !day && (sat || sun)
+          const active = day === iso || weekendHit
           const label = isToday(date) ? "Today" : isTomorrow(date) ? "Tmrw" : format(date, "EEE")
           const showMonth = index === 0 || !isSameMonth(date, days[index - 1])
           return (
             <button
               key={iso}
-              ref={active ? selectedRef : undefined}
+              ref={day === iso || (weekendHit && iso === firstWeekendKey) ? selectedRef : undefined}
               type="button"
               onClick={(event) => {
                 if (drag.current.moved) {
@@ -155,7 +158,7 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
                   drag.current.moved = false
                   return
                 }
-                if (active) {
+                if (day === iso) {
                   clearWhen()
                   setTripDate("")
                 } else {
@@ -174,7 +177,7 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
               </span>
               <span
                 className={`text-[10px] font-semibold ${
-                  isToday(date) || isTomorrow(date) ? "text-rose-500" : sat || sun ? "text-zinc-700" : "text-zinc-400"
+                  active || isToday(date) || isTomorrow(date) ? "text-rose-500" : sat || sun ? "text-zinc-700" : "text-zinc-400"
                 }`}
               >
                 {label}
