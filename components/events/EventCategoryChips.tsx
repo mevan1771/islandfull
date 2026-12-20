@@ -10,7 +10,7 @@ type Chip = { id: string; name: string; iconSrc?: string | null }
 export function EventCategoryChips({
   categories = [],
 }: {
-  categories?: { slug: string | null; name: string | null; icon_url: string | null }[]
+  categories?: { slug: string | null; name: string | null; icon_url?: string | null }[]
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()

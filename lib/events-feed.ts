@@ -37,7 +37,7 @@ export async function fetchEventCategories() {
   await ensureEventCategories()
   const { data, error } = await supabase
     .from("categories")
-    .select("id, name, slug, icon_url")
+    .select("id, name, slug")
     .eq("category_type", "event")
     .order("name")
   if (error) {
@@ -48,11 +48,10 @@ export async function fetchEventCategories() {
 }
 
 export async function fetchPublishedEvents(opts?: { category?: string }) {
-  await ensureEventCategories()
   const selectWithJoin =
-    "id, title, slug, location, duration, cover_image_url, card_image_url, price_usd, booking_type, categories(slug, name, icon_url), activity_categories(categories(slug, name, icon_url))"
+    "id, title, slug, location, duration, cover_image_url, card_image_url, price_usd, booking_type, activity_categories(categories(slug, name))"
   const selectPlain =
-    "id, title, slug, location, duration, cover_image_url, card_image_url, price_usd, booking_type, categories(slug, name, icon_url)"
+    "id, title, slug, location, duration, cover_image_url, card_image_url, price_usd, booking_type"
 
   const run = (select: string) =>
     supabase
@@ -80,8 +79,8 @@ export async function fetchPublishedEvents(opts?: { category?: string }) {
     const fromJoin = Array.isArray(row.activity_categories)
       ? row.activity_categories.map((item: any) => item.categories).find(Boolean)
       : null
-    const cat = (Array.isArray(row.categories) ? row.categories[0] : row.categories) || fromJoin
-    return { ...row, categories: cat || null } as EventRow
+    const cat = fromJoin || (Array.isArray(row.categories) ? row.categories[0] : row.categories) || null
+    return { ...row, categories: cat } as EventRow
   }).filter((row) => isUpcomingEvent(row.duration))
 
   const byCategory = opts?.category

@@ -9,9 +9,9 @@ import { pageMeta } from "@/lib/seo"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = pageMeta({
-  title: "Events in Sri Lanka — parties, festivals and perahera nights",
+  title: "Events in Sri Lanka — festivals, shows, parties and more",
   description:
-    "One-day parties, music festivals, cultural shows, perahera nights, and food markets across Sri Lanka. Book tickets or just get the details.",
+    "Find one-day events across Sri Lanka: music festivals, cultural shows, perahera, food markets, sports, and parties. Book tickets or just get the details.",
   path: "/events",
 })
 

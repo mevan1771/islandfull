@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { addDays, format, isSameMonth, isSaturday, isSunday, isToday, isTomorrow, startOfToday } from "date-fns"
 import { parseEventDateIso } from "@/lib/events"
+import { useTripSearchStore } from "@/store/useTripSearchStore"
 import type { EventRow } from "@/lib/events-feed"
 
 const RANGE_DAYS = 56
@@ -15,8 +16,9 @@ function isoOf(date: Date) {
 export function EventTimeline({ events }: { events: EventRow[] }) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const day = searchParams.get("day")
+  const day = searchParams.get("date") || searchParams.get("day")
   const weekend = searchParams.get("when") === "weekend"
+  const setTripDate = useTripSearchStore((s) => s.setDate)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const selectedRef = useRef<HTMLButtonElement>(null)
   const drag = useRef({ active: false, moved: false, x: 0, left: 0 })
@@ -39,15 +41,19 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
 
   const setFilter = (next: { day?: string | null; weekend?: boolean }) => {
     const params = new URLSearchParams(searchParams.toString())
+    params.delete("day")
     if (next.weekend) {
-      params.delete("day")
       params.set("when", "weekend")
+      params.delete("date")
+      setTripDate("")
     } else if (next.day) {
-      params.set("day", next.day)
       params.delete("when")
+      params.set("date", next.day)
+      setTripDate(next.day)
     } else {
-      params.delete("day")
       params.delete("when")
+      params.delete("date")
+      setTripDate("")
     }
     const q = params.toString()
     router.replace(q ? `/events?${q}` : "/events", { scroll: false })
@@ -88,8 +94,8 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
 
   return (
     <div className="relative min-w-0">
-      <div className="flex items-center justify-between gap-3 mb-2">
-        <p className="text-[13px] md:text-sm font-semibold text-zinc-900">Pick a night</p>
+        <div className="flex items-center justify-between gap-3 mb-2">
+        <p className="text-[10px] md:text-xs font-extrabold uppercase text-gray-800 tracking-wider">When</p>
         <div className="flex items-center gap-2">
           <button
             type="button"

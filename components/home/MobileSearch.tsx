@@ -199,7 +199,7 @@ export function MobileSearch({
     }
     let cancelled = false
     setIsFetching(true)
-    searchLocationsAndTags(debouncedLocation).then((results) => {
+    searchLocationsAndTags(debouncedLocation, { eventsOnly: pathname === "/events" }).then((results) => {
       if (cancelled) return
       setSuggestions(results)
       const stillHere = focusedRef.current || document.activeElement === searchInputRef.current
@@ -209,7 +209,7 @@ export function MobileSearch({
     return () => {
       cancelled = true
     }
-  }, [debouncedLocation])
+  }, [debouncedLocation, pathname])
 
   function goTo(nextLocation: string) {
     const params = new URLSearchParams(searchParams.toString())
@@ -217,7 +217,7 @@ export function MobileSearch({
     if (value) params.set("location", value)
     else params.delete("location")
     writeTripSearchToParams(params, { date: tripDate, guests: tripGuests, children: tripChildren, infants: tripInfants })
-    params.delete("category")
+    if (pathname !== "/events") params.delete("category")
     const sortVal = searchParams.get("sort")
     if (sortVal) params.set("sort", sortVal)
     setIsDropdownOpen(false)
@@ -359,11 +359,13 @@ export function MobileSearch({
         ) : null}
       </div>
 
+      {pathname === "/events" ? null : (
       <div id="home-browse" className={`sm:hidden relative z-10 min-w-0 pt-3 pb-1 ${mapOpen ? "hidden" : ""}`}>
         <div className="min-w-0 px-3">
           <HomeCategoryChips dynamicCategories={dynamicCategories} passive={stuck} />
         </div>
       </div>
+      )}
       <MobileTripSheet tab={tripSheet} onClose={() => setTripSheet(null)} />
     </>
   )

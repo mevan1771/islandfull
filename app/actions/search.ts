@@ -7,20 +7,26 @@ export type SearchSuggestion = {
   type: 'location' | 'title' | 'category';
 };
 
-export async function searchLocationsAndTags(query: string): Promise<SearchSuggestion[]> {
+export async function searchLocationsAndTags(
+  query: string,
+  opts?: { eventsOnly?: boolean }
+): Promise<SearchSuggestion[]> {
   if (!query || query.length < 2) return []
 
   try {
     const searchTerm = `%${query}%`
 
     // 1. Search activities table for matching locations, titles, or descriptions
-    const { data: activityData, error: actError } = await supabaseAdmin
+    let activityQuery = supabaseAdmin
       .from('activities')
       .select('location, title')
       .or(`location.ilike.${searchTerm},title.ilike.${searchTerm},description.ilike.${searchTerm}`)
       .eq('status', 'published')
       .eq('is_paused_by_host', false)
-      .neq('category_type', 'event')
+    activityQuery = opts?.eventsOnly
+      ? activityQuery.eq('category_type', 'event')
+      : activityQuery.neq('category_type', 'event')
+    const { data: activityData, error: actError } = await activityQuery
 
     if (actError) throw actError
 
@@ -29,11 +35,14 @@ export async function searchLocationsAndTags(query: string): Promise<SearchSugge
     const uniqueTitles = Array.from(new Set(activityData.map(d => d.title).filter(Boolean))).map(text => ({ text, type: 'title' as const }))
 
     // 2. Search categories table for matching names
-    const { data: categoryData, error: catError } = await supabaseAdmin
+    let categoryQuery = supabaseAdmin
       .from('categories')
       .select('name')
       .ilike('name', searchTerm)
-      .neq('category_type', 'event')
+    categoryQuery = opts?.eventsOnly
+      ? categoryQuery.eq('category_type', 'event')
+      : categoryQuery.neq('category_type', 'event')
+    const { data: categoryData, error: catError } = await categoryQuery
 
     if (catError) throw catError
 

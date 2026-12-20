@@ -80,7 +80,9 @@ export function HomeFilters({
         return
       }
       setIsFetching(true)
-      const results = await searchLocationsAndTags(debouncedLocation)
+      const results = await searchLocationsAndTags(debouncedLocation, {
+        eventsOnly: pathname === "/events",
+      })
       setSuggestions(results)
       
       if (results.length === 1 && results[0].text === debouncedLocation) {
@@ -95,7 +97,7 @@ export function HomeFilters({
     if (isFocused) {
       fetchSuggestions()
     }
-  }, [debouncedLocation, isFocused])
+  }, [debouncedLocation, isFocused, pathname])
 
   const handleSearch = (e?: FormEvent) => {
     if (e) e.preventDefault()
@@ -106,7 +108,7 @@ export function HomeFilters({
     else params.delete("location")
 
     writeTripSearchToParams(params, { date: tripDate, guests: tripGuests, children: tripChildren, infants: tripInfants })
-    params.delete("category")
+    if (pathname !== "/events") params.delete("category")
 
     markHomeListingsPin()
     startTransition(() => {
@@ -210,9 +212,11 @@ export function HomeFilters({
         </div>
       </div>
 
+      {pathname === "/events" ? null : (
       <div className={`hidden sm:block min-w-0 ${PAGE_SHELL} pt-5 pb-2 text-zinc-900`}>
         <HomeCategoryChips dynamicCategories={dynamicCategories} />
       </div>
+      )}
     </>
   )
 }
