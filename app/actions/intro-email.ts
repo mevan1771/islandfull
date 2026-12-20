@@ -43,7 +43,7 @@ export async function sendIntroEmail(input: { firstName: string; toEmail: string
     const resend = new Resend(process.env.RESEND_API_KEY)
     const { error } = await resend.emails.send({
       from: "IslandFull <info@islandfull.com>",
-      replyTo: "islandfull@gmail.com",
+      replyTo: "info@islandfull.com",
       to: [toEmail],
       subject: "IslandFull — tours and private transport in Sri Lanka",
       html,

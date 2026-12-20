@@ -10,7 +10,7 @@ export default function AdminIntroEmailPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-zinc-900 tracking-tight">Intro email</h1>
           <p className="mt-1 text-zinc-500">
-            Send the one-to-one IslandFull intro to one person. From info@islandfull.com · replies go to islandfull@gmail.com.
+            Send the one-to-one IslandFull intro to one person. From and replies go to info@islandfull.com.
           </p>
           <p className="mt-2 text-sm text-zinc-500">
             <Link href="/email-preview" className="font-semibold text-rose-600 hover:text-rose-700">

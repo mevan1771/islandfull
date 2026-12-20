@@ -26,6 +26,8 @@ export default async function IntroEmailPreviewPage() {
         </p>
         <p className="text-sm text-zinc-600">
           <span className="font-semibold text-zinc-800">From:</span> IslandFull &lt;info@islandfull.com&gt;
+          {" · "}
+          <span className="font-semibold text-zinc-800">Reply-To:</span> info@islandfull.com
         </p>
       </div>
       <iframe

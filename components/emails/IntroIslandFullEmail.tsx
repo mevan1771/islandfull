@@ -46,16 +46,12 @@ const LISTINGS: Listing[] = [
 
 function ListingCard({ item }: { item: Listing }) {
   return (
-    <Column style={cardCol}>
-      <Link href={item.href} style={{ textDecoration: "none" }}>
-        <Img src={item.image} alt="" width="248" height="160" style={cardPhoto} />
-        {item.offer ? (
-          <Section style={offerOver}>
-            <Text style={offerPill}>Make offer</Text>
-          </Section>
-        ) : (
-          <Section style={{ height: "10px" }} />
-        )}
+    <Column className="listing-col" style={cardCol}>
+      <Link href={item.href} style={{ textDecoration: "none", color: "#18181b", display: "block" }}>
+        <Img src={item.image} alt={item.title} width={248} style={cardPhoto} />
+        <Text style={offerRow}>
+          {item.offer ? <span style={offerPill}>Make offer</span> : "\u00A0"}
+        </Text>
         <Text style={cardTitle}>{item.title}</Text>
         <Text style={cardMeta}>
           {item.location}
@@ -81,7 +77,19 @@ export function IntroIslandFullEmail({
 
   return (
     <Html>
-      <Head />
+      <Head>
+        <style>{`
+          @media only screen and (max-width: 580px) {
+            .listing-col {
+              display: block !important;
+              width: 100% !important;
+              max-width: 100% !important;
+              padding-left: 0 !important;
+              padding-right: 0 !important;
+            }
+          }
+        `}</style>
+      </Head>
       <Preview>Tours and private drivers in Sri Lanka. Some you book at the listed rate. Some you make an offer on.</Preview>
       <Body style={main}>
         <Container style={shell}>
@@ -107,11 +115,11 @@ export function IntroIslandFullEmail({
               On listings with <span style={inlineOffer}>Make offer</span>, you can send an offer to the host.
             </Text>
             <Text style={body}>A few listings on the site:</Text>
-            <Row>
+            <Row style={{ width: "100%" }}>
               <ListingCard item={LISTINGS[0]} />
               <ListingCard item={LISTINGS[1]} />
             </Row>
-            <Row>
+            <Row style={{ width: "100%" }}>
               <ListingCard item={LISTINGS[2]} />
               <ListingCard item={LISTINGS[3]} />
             </Row>
@@ -236,40 +244,40 @@ const inlineOffer = {
 
 const cardCol = {
   width: "50%",
-  padding: "8px 6px 18px",
+  padding: "8px 8px 16px",
   verticalAlign: "top" as const,
 }
 
 const cardPhoto = {
   width: "100%",
-  height: "158px",
-  objectFit: "cover" as const,
+  maxWidth: "100%",
+  height: "auto",
   borderRadius: "12px",
   display: "block",
+  border: "0",
 }
 
-const offerOver = {
-  textAlign: "right" as const,
-  marginTop: "-36px",
-  marginRight: "8px",
-  marginBottom: "12px",
-  padding: "0",
+const offerRow = {
+  margin: "8px 0 6px",
+  minHeight: "26px",
+  lineHeight: "26px",
+  fontSize: "12px",
+  color: "#18181b",
 }
 
 const offerPill = {
   display: "inline-block",
   backgroundColor: "#FFC72C",
   color: "#18181b",
-  fontSize: "12px",
+  fontSize: "11px",
   fontWeight: 600,
-  lineHeight: "26px",
-  padding: "0 12px",
+  lineHeight: "24px",
+  padding: "0 10px",
   borderRadius: "999px",
-  margin: "0",
 }
 
 const cardTitle = {
-  margin: "0 0 3px",
+  margin: "0 0 4px",
   color: "#18181b",
   fontSize: "14px",
   fontWeight: 600,
