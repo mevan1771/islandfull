@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, FormEvent, useEffect, useRef, useTransition } from "react"
+import { useState, FormEvent, useEffect, useRef, useTransition, type ReactNode } from "react"
 import { Search, MapPin, Loader2, Compass, Hash } from "lucide-react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useDebounce } from "@/hooks/useDebounce"
@@ -16,14 +16,17 @@ import { listingsHref, verticalFromLocation } from "@/lib/listing-path"
 import { PAGE_SHELL } from "@/lib/page-shell"
 import { readTripSearchFromParams, writeTripSearchToParams } from "@/lib/trip-search"
 import { useHomeBrowseStore } from "@/store/useHomeBrowseStore"
+import { useEventBrowseStore } from "@/store/useEventBrowseStore"
 import { ensureTripSearchHydrated, useTripSearchStore } from "@/store/useTripSearchStore"
 
 export function HomeFilters({
   dynamicCategories = [],
   categoryMap,
+  extraChips,
 }: {
   dynamicCategories?: any[]
   categoryMap?: HomepageCategoryMap
+  extraChips?: ReactNode
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -109,6 +112,14 @@ export function HomeFilters({
 
     writeTripSearchToParams(params, { date: tripDate, guests: tripGuests, children: tripChildren, infants: tripInfants })
     if (pathname !== "/events") params.delete("category")
+
+    if (pathname === "/events") {
+      useEventBrowseStore.getState().applySearch({
+        location: location.trim(),
+        date: tripDate,
+      })
+      return
+    }
 
     markHomeListingsPin()
     startTransition(() => {
@@ -212,11 +223,9 @@ export function HomeFilters({
         </div>
       </div>
 
-      {pathname === "/events" ? null : (
       <div className={`hidden sm:block min-w-0 ${PAGE_SHELL} pt-5 pb-2 text-zinc-900`}>
-        <HomeCategoryChips dynamicCategories={dynamicCategories} />
+        {extraChips || <HomeCategoryChips dynamicCategories={dynamicCategories} />}
       </div>
-      )}
     </>
   )
 }

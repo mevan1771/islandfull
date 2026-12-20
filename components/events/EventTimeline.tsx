@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
 import { addDays, format, isSameMonth, isSaturday, isSunday, isToday, isTomorrow, startOfToday } from "date-fns"
 import { parseEventDateIso } from "@/lib/events"
+import { useEventBrowseStore } from "@/store/useEventBrowseStore"
 import { useTripSearchStore } from "@/store/useTripSearchStore"
 import type { EventRow } from "@/lib/events-feed"
 
@@ -14,10 +14,11 @@ function isoOf(date: Date) {
 }
 
 export function EventTimeline({ events }: { events: EventRow[] }) {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const day = searchParams.get("date") || searchParams.get("day")
-  const weekend = searchParams.get("when") === "weekend"
+  const day = useEventBrowseStore((s) => s.date)
+  const weekend = useEventBrowseStore((s) => s.weekend)
+  const setDate = useEventBrowseStore((s) => s.setDate)
+  const setWeekend = useEventBrowseStore((s) => s.setWeekend)
+  const clearWhen = useEventBrowseStore((s) => s.clearWhen)
   const setTripDate = useTripSearchStore((s) => s.setDate)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const selectedRef = useRef<HTMLButtonElement>(null)
@@ -38,26 +39,6 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
     const start = startOfToday()
     return Array.from({ length: RANGE_DAYS }, (_, i) => addDays(start, i))
   }, [])
-
-  const setFilter = (next: { day?: string | null; weekend?: boolean }) => {
-    const params = new URLSearchParams(searchParams.toString())
-    params.delete("day")
-    if (next.weekend) {
-      params.set("when", "weekend")
-      params.delete("date")
-      setTripDate("")
-    } else if (next.day) {
-      params.delete("when")
-      params.set("date", next.day)
-      setTripDate(next.day)
-    } else {
-      params.delete("when")
-      params.delete("date")
-      setTripDate("")
-    }
-    const q = params.toString()
-    router.replace(q ? `/events?${q}` : "/events", { scroll: false })
-  }
 
   useEffect(() => {
     const el = scrollerRef.current
@@ -94,12 +75,15 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
 
   return (
     <div className="relative min-w-0">
-        <div className="flex items-center justify-between gap-3 mb-2">
+      <div className="flex items-center justify-between gap-3 mb-1">
         <p className="text-[10px] md:text-xs font-extrabold uppercase text-gray-800 tracking-wider">When</p>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setFilter({ weekend: true })}
+            onClick={() => {
+              setWeekend(true)
+              setTripDate("")
+            }}
             className={`h-8 px-3 rounded-full text-xs font-semibold border ${
               weekend && !day ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-[#EBEBEB]"
             }`}
@@ -109,7 +93,10 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
           {!allActive ? (
             <button
               type="button"
-              onClick={() => setFilter({})}
+              onClick={() => {
+                clearWhen()
+                setTripDate("")
+              }}
               className="text-xs font-semibold text-zinc-500 hover:text-zinc-900"
             >
               Clear
@@ -119,10 +106,10 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
       </div>
 
       {peek.left ? (
-        <div className="pointer-events-none absolute inset-y-8 left-0 z-10 w-10 bg-gradient-to-r from-[#F7F7F7] to-transparent" />
+        <div className="pointer-events-none absolute inset-y-8 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent" />
       ) : null}
       {peek.right ? (
-        <div className="pointer-events-none absolute inset-y-8 right-0 z-10 w-10 bg-gradient-to-l from-[#F7F7F7] to-transparent" />
+        <div className="pointer-events-none absolute inset-y-8 right-0 z-10 w-10 bg-gradient-to-l from-white to-transparent" />
       ) : null}
 
       <div
@@ -168,7 +155,13 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
                   drag.current.moved = false
                   return
                 }
-                setFilter({ day: active ? null : iso })
+                if (active) {
+                  clearWhen()
+                  setTripDate("")
+                } else {
+                  setDate(iso)
+                  setTripDate(iso)
+                }
               }}
               className="relative z-[1] shrink-0 w-[3.15rem] md:w-[3.4rem] flex flex-col items-center gap-1 py-0.5 touch-manipulation select-none"
             >
@@ -192,7 +185,7 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
                     ? "bg-zinc-900 text-white"
                     : count
                     ? "bg-white text-zinc-900 ring-1 ring-[#EBEBEB]"
-                    : "text-zinc-500 hover:bg-white"
+                    : "text-zinc-500 hover:bg-zinc-50"
                 }`}
               >
                 {format(date, "d")}

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef, useTransition, type Ref } from "react"
+import { useState, useEffect, useRef, useTransition, type ReactNode, type Ref } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Search, MapPin, Loader2, Compass, Hash } from "lucide-react"
 import { useDebounce } from "@/hooks/useDebounce"
@@ -17,6 +17,7 @@ import { MobileTripChips, MobileTripSheet } from "@/components/home/TripSearchCo
 import { SortMenu } from "@/components/home/SortMenu"
 import { ensureTripSearchHydrated, useTripSearchStore } from "@/store/useTripSearchStore"
 import { useExploreMapStore } from "@/store/useExploreMapStore"
+import { useEventBrowseStore } from "@/store/useEventBrowseStore"
 
 function WhereField({
   location,
@@ -70,9 +71,11 @@ function SearchRowActions({ sort, onSort }: { sort: string; onSort: (sort: strin
 export function MobileSearch({
   dynamicCategories = [],
   categoryMap,
+  extraChips,
 }: {
   dynamicCategories?: HomepageCategory[]
   categoryMap?: HomepageCategoryMap
+  extraChips?: ReactNode
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -217,6 +220,17 @@ export function MobileSearch({
     if (value) params.set("location", value)
     else params.delete("location")
     writeTripSearchToParams(params, { date: tripDate, guests: tripGuests, children: tripChildren, infants: tripInfants })
+    if (pathname === "/events") {
+      useEventBrowseStore.getState().applySearch({
+        location: value,
+        date: tripDate,
+      })
+      setIsDropdownOpen(false)
+      setIsFocused(false)
+      setSearchOpen(false)
+      releaseSearchLock()
+      return
+    }
     if (pathname !== "/events") params.delete("category")
     const sortVal = searchParams.get("sort")
     if (sortVal) params.set("sort", sortVal)
@@ -359,13 +373,11 @@ export function MobileSearch({
         ) : null}
       </div>
 
-      {pathname === "/events" ? null : (
       <div id="home-browse" className={`sm:hidden relative z-10 min-w-0 pt-3 pb-1 ${mapOpen ? "hidden" : ""}`}>
         <div className="min-w-0 px-3">
-          <HomeCategoryChips dynamicCategories={dynamicCategories} passive={stuck} />
+          {extraChips || <HomeCategoryChips dynamicCategories={dynamicCategories} passive={stuck} />}
         </div>
       </div>
-      )}
       <MobileTripSheet tab={tripSheet} onClose={() => setTripSheet(null)} />
     </>
   )

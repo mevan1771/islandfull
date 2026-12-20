@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
 import { ALL_CATEGORY_ICON, resolveCategoryIcon } from "@/lib/category-icons"
 import { EVENT_CATEGORY_SEEDS } from "@/lib/event-categories"
+import { useEventBrowseStore } from "@/store/useEventBrowseStore"
 
 type Chip = { id: string; name: string; iconSrc?: string | null }
 
@@ -12,17 +12,11 @@ export function EventCategoryChips({
 }: {
   categories?: { slug: string | null; name: string | null; icon_url?: string | null }[]
 }) {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const current = searchParams.get("category") || "all"
-  const [optimistic, setOptimistic] = useState(current)
+  const current = useEventBrowseStore((s) => s.category) || "all"
+  const setCategory = useEventBrowseStore((s) => s.setCategory)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const drag = useRef({ active: false, moved: false, x: 0, left: 0 })
   const [peek, setPeek] = useState({ left: false, right: false })
-
-  useEffect(() => {
-    setOptimistic(current)
-  }, [current])
 
   const chips: Chip[] = [
     { id: "all", name: "All", iconSrc: ALL_CATEGORY_ICON },
@@ -41,12 +35,7 @@ export function EventCategoryChips({
   ]
 
   const go = (id: string) => {
-    setOptimistic(id)
-    const params = new URLSearchParams(searchParams.toString())
-    if (id === "all") params.delete("category")
-    else params.set("category", id)
-    const q = params.toString()
-    router.replace(q ? `/events?${q}` : "/events", { scroll: false })
+    setCategory(id)
   }
 
   useEffect(() => {
@@ -110,7 +99,7 @@ export function EventCategoryChips({
         }}
       >
         {chips.map((cat) => {
-          const on = optimistic === cat.id
+          const on = current === cat.id
           return (
             <button
               key={cat.id}
