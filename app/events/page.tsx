@@ -3,7 +3,9 @@ import type { Metadata } from "next"
 import { EventsBrowse } from "@/components/events/EventsBrowse"
 import { fetchEventCategories, fetchPublishedEvents } from "@/lib/events-feed"
 import { HomeVerticalBar } from "@/components/home/HomeVerticalBar"
+import { HomeExploreShell } from "@/components/home/HomeExploreShell"
 import { HeaderThemeSetter } from "@/components/layout/HeaderThemeSetter"
+import { toMapTours } from "@/lib/map-listings"
 import { pageMeta } from "@/lib/seo"
 
 export const dynamic = "force-dynamic"
@@ -17,14 +19,27 @@ export const metadata: Metadata = pageMeta({
 
 export default async function EventsPage() {
   const [events, categories] = await Promise.all([fetchPublishedEvents(), fetchEventCategories()])
+  const mapTours = toMapTours(
+    events.map((event) => ({
+      ...event,
+      category_type: "event",
+      categories: event.categories ? [event.categories] : [],
+    }))
+  )
+  const mapCategories = categories.map((category) => ({
+    ...category,
+    category_type: "event",
+  }))
 
   return (
-    <main className="min-h-screen bg-[#F7F7F7] pt-14 md:pt-20">
-      <HeaderThemeSetter useDarkTextDesktop useDarkTextMobile />
-      <Suspense fallback={null}>
-        <EventsBrowse events={events} categories={categories} />
-      </Suspense>
+    <Suspense fallback={null}>
+      <HomeExploreShell mapTours={mapTours} categories={mapCategories} vertical="event">
+        <main className="min-h-screen bg-[#F7F7F7]">
+          <HeaderThemeSetter useDarkTextDesktop useDarkTextMobile />
+          <EventsBrowse events={events} categories={categories} />
+        </main>
+      </HomeExploreShell>
       <HomeVerticalBar />
-    </main>
+    </Suspense>
   )
 }

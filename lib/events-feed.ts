@@ -11,6 +11,8 @@ export type EventRow = {
   cover_image_url: string | null
   card_image_url: string | null
   price_usd: number | null
+  approx_lat?: number | null
+  approx_lng?: number | null
   booking_type: string | null
   event_ticketed?: boolean | null
   categories: { slug: string | null; name: string | null; icon_url: string | null } | null
@@ -49,9 +51,9 @@ export async function fetchEventCategories() {
 
 export async function fetchPublishedEvents(opts?: { category?: string }) {
   const selectWithJoin =
-    "id, title, slug, location, duration, cover_image_url, card_image_url, price_usd, booking_type, activity_categories(categories(slug, name))"
+    "id, title, slug, location, duration, cover_image_url, card_image_url, price_usd, booking_type, approx_lat, approx_lng, activity_categories(categories(slug, name))"
   const selectPlain =
-    "id, title, slug, location, duration, cover_image_url, card_image_url, price_usd, booking_type"
+    "id, title, slug, location, duration, cover_image_url, card_image_url, price_usd, booking_type, approx_lat, approx_lng"
 
   const run = (select: string) =>
     supabase

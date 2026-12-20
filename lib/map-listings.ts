@@ -2,7 +2,9 @@ import type { MapTour } from "@/components/map/InteractiveMap"
 import { getTourCoordinates } from "@/lib/utils/coordinates"
 
 function listingType(row: { category_type?: string | null }) {
-  if (row.category_type === "transport" || row.category_type === "hotel") return row.category_type
+  if (row.category_type === "transport" || row.category_type === "hotel" || row.category_type === "event") {
+    return row.category_type
+  }
   return "tour"
 }
 

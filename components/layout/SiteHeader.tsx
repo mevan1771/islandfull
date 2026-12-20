@@ -46,13 +46,13 @@ export default function SiteHeader() {
     const setSearchOpen = useMobileChromeStore((s) => s.setSearchOpen)
     const prevPathname = useRef(pathname)
     rememberPathname(pathname)
-    const isListingHome = pathname === "/" || pathname === "/transport"
+    const isListingHome = pathname === "/" || pathname === "/transport" || pathname === "/events"
     const arrivingFromTour = isListingHome && prevPathname.current.startsWith("/activity")
     const hideHomeHeader = arrivingFromTour || (isListingHome && isHomeHeaderSuppressed() && !shouldResetHomeToTop())
 
     useLayoutEffect(() => {
         const fromActivity = prevPathname.current.startsWith("/activity")
-        const wasListingHome = prevPathname.current === "/" || prevPathname.current === "/transport"
+        const wasListingHome = prevPathname.current === "/" || prevPathname.current === "/transport" || prevPathname.current === "/events"
         prevPathname.current = pathname
         setAllowMotion(false)
 
@@ -111,7 +111,7 @@ export default function SiteHeader() {
         return null
     }
 
-    const isHomePage = pathname === '/' || pathname === '/transport'
+    const isHomePage = pathname === '/' || pathname === '/transport' || pathname === '/events'
     const isHotelPage = pathname?.startsWith('/hotel')
     const isActivityPage = pathname?.startsWith('/activity') || isHotelPage
     const isDestinationsPage = pathname?.startsWith('/destinations')

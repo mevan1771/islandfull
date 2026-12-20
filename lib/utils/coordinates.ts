@@ -22,6 +22,7 @@ const SRILANKA_REGIONS: Record<string, Coordinates> = {
   polonnaruwa: { lat: 7.9403, lng: 81.0188 },
   hikkaduwa: { lat: 6.1395, lng: 80.1063 },
   bentota: { lat: 6.4219, lng: 79.9982 },
+  unawatuna: { lat: 6.0097, lng: 80.2484 },
   hiriketiya: { lat: 5.9664, lng: 80.7018 },
   weligama: { lat: 5.9737, lng: 80.4285 },
   tangalle: { lat: 6.0246, lng: 80.7936 },

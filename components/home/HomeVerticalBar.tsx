@@ -59,6 +59,7 @@ function HomeVerticalBarInner() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const onHome = pathname === "/" || pathname === "/transport"
+  const mapHost = onHome || pathname.startsWith("/events")
   const onExplore = pathname.startsWith("/destinations")
   const onEvents = pathname.startsWith("/events")
   const onMap = pathname.startsWith("/map")
@@ -148,7 +149,7 @@ function HomeVerticalBarInner() {
             Explore
           </span>
         </Link>
-        {onHome ? (
+        {mapHost ? (
           <button
             type="button"
             onClick={() => toggleMap()}

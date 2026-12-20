@@ -9,7 +9,7 @@ export function ConditionalFooter() {
   const mapOpen = useExploreMapStore((s) => s.open)
 
   if (
-    (mapOpen && (pathname === "/" || pathname === "/transport")) ||
+    (mapOpen && (pathname === "/" || pathname === "/transport" || pathname === "/events")) ||
     pathname === "/map" ||
     pathname === "/transport/plan" ||
     pathname.startsWith("/admin") ||
