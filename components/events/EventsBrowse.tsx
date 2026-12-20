@@ -10,6 +10,7 @@ import { EventCategoryChips } from "./EventCategoryChips"
 import { HomeFilters } from "@/components/home/HomeFilters"
 import { MobileSearch } from "@/components/home/MobileSearch"
 import { useEventBrowseStore } from "@/store/useEventBrowseStore"
+import { useExploreMapStore } from "@/store/useExploreMapStore"
 import type { EventRow } from "@/lib/events-feed"
 
 type Props = {
@@ -23,6 +24,7 @@ export function EventsBrowse({ events, categories = [] }: Props) {
   const weekend = useEventBrowseStore((s) => s.weekend)
   const day = useEventBrowseStore((s) => s.date)
   const location = useEventBrowseStore((s) => s.location)
+  const mapOpen = useExploreMapStore((s) => s.open)
 
   useEffect(() => {
     useEventBrowseStore.getState().hydrate({
@@ -68,7 +70,7 @@ export function EventsBrowse({ events, categories = [] }: Props) {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+            <div className={mapOpen ? "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3" : "grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4"}>
               {visible.map((event) => {
                 const ticketed = isTicketedEvent(event.duration, event.booking_type, event.event_ticketed)
                 return (
