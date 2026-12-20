@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, useEffect, useState } from "react"
+import { Suspense, useEffect, useState, type MouseEvent } from "react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { markHomeArriveTop } from "@/lib/home-scroll"
@@ -84,8 +84,22 @@ function HomeVerticalBarInner() {
     router.prefetch("/transport/plan")
   }, [router])
 
-  const handleClick = (vertical: VerticalId) => {
+  function verticalHref(vertical: VerticalId) {
+    const params = new URLSearchParams(onHome ? searchParams.toString() : "")
+    params.delete("category")
+    params.delete("when")
+    params.delete("date")
+    params.delete("day")
+    return listingsHref(
+      pathname.startsWith("/events") || pathname.startsWith("/destinations") ? "/" : pathname,
+      params,
+      { vertical }
+    )
+  }
+
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>, vertical: VerticalId) => {
     if (onHome && vertical === active) {
+      event.preventDefault()
       markHomeArriveTop()
       return
     }
@@ -95,14 +109,6 @@ function HomeVerticalBarInner() {
     markHomeArriveTop()
     useExploreMapStore.getState().setOpen(false)
     useMobileChromeStore.getState().setSearchOpen(false)
-    const params = new URLSearchParams(onHome ? searchParams.toString() : "")
-    params.delete("category")
-    params.delete("when")
-    params.delete("date")
-    params.delete("day")
-    const href = listingsHref(pathname, params, { vertical })
-    router.prefetch(href)
-    router.push(href, { scroll: false })
   }
 
   if (mapOpen) return null
@@ -118,10 +124,12 @@ function HomeVerticalBarInner() {
         {VERTICALS.map(({ id, label, src }) => {
           const selected = onHome && active === id
           return (
-            <button
+            <Link
               key={id}
-              type="button"
-              onClick={() => handleClick(id)}
+              href={verticalHref(id)}
+              prefetch
+              scroll={false}
+              onClick={(event) => handleClick(event, id)}
               aria-current={selected ? "page" : undefined}
               className={`${tapClass} ${selected ? "text-zinc-900" : "text-zinc-400"}`}
             >
@@ -129,7 +137,7 @@ function HomeVerticalBarInner() {
               <span className={`text-[10px] leading-none tracking-wide ${selected ? "font-bold" : "font-semibold"}`}>
                 {label}
               </span>
-            </button>
+            </Link>
           )
         })}
         <Link
