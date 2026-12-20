@@ -1,10 +1,13 @@
+import { HOTELS_PUBLIC } from "@/lib/feature-flags"
+
 export const HOMEPAGE_PAGE_SIZE = 36
 
 export const PUBLIC_VERTICALS = ["tour", "transport", "hotel"] as const
 export type PublicVertical = (typeof PUBLIC_VERTICALS)[number]
 
 export function publicVertical(value?: string | null): PublicVertical {
-  if (value === "transport" || value === "hotel") return value
+  if (value === "transport") return value
+  if (value === "hotel") return HOTELS_PUBLIC ? "hotel" : "tour"
   return "tour"
 }
 

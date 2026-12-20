@@ -23,6 +23,7 @@ import { useHomeBrowseStore } from "@/store/useHomeBrowseStore"
 import { useExploreMapStore } from "@/store/useExploreMapStore"
 import { useMobileChromeStore } from "@/store/useMobileChromeStore"
 import { PAGE_SHELL } from "@/lib/page-shell"
+import { HOTELS_PUBLIC } from "@/lib/feature-flags"
 
 export default function SiteHeader() {
     const pathname = usePathname()
@@ -284,7 +285,9 @@ export default function SiteHeader() {
                             { href: "/trips", label: "Trips" },
                             { href: "/contact", label: "Contact Us" },
                         ] as const
-                    ).map((item) => {
+                    )
+                        .filter((item) => !("vertical" in item && item.vertical === "hotel") || HOTELS_PUBLIC)
+                        .map((item) => {
                         const isActive = navHint
                             ? "vertical" in item
                                 ? navHint === item.vertical

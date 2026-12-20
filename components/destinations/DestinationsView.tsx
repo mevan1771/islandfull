@@ -17,6 +17,7 @@ import {
 } from "@/lib/destinations";
 import { getDestinationGuide } from "@/lib/destinationGuides";
 import { formatUSD } from "@/lib/utils";
+import { HOTELS_PUBLIC } from "@/lib/feature-flags";
 import { SortBySelect } from "@/components/ui/SortBySelect";
 import { sortTours, type TourSort } from "@/lib/tour-sort";
 import { markHomeArriveTop } from "@/lib/home-scroll";
@@ -157,7 +158,7 @@ export function DestinationsView() {
 
         if (cancelled || !activities) return;
 
-        const hotels = (hotelsRes.data || []).map(toHotelMapTour)
+        const hotels = HOTELS_PUBLIC ? (hotelsRes.data || []).map(toHotelMapTour) : []
         const listings = [...activities.map(toMapTour), ...hotels]
 
         const counts: Record<string, number> = {};
@@ -416,7 +417,7 @@ function DestinationPage({
   const tabs = [
     { id: "tour" as const, label: "Tours", items: groups.tour },
     { id: "transport" as const, label: "Transport", items: groups.transport },
-    { id: "hotel" as const, label: "Hotels", items: groups.hotel },
+    ...(HOTELS_PUBLIC ? [{ id: "hotel" as const, label: "Hotels", items: groups.hotel }] : []),
   ]
   const [activeTab, setActiveTab] = useState<"tour" | "transport" | "hotel">("tour")
   const [sort, setSort] = useState<TourSort>("recommended")

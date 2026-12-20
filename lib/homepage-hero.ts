@@ -7,6 +7,7 @@ import {
   type HomepageCategoryMap,
   type PublicVertical,
 } from "@/lib/homepage-feed"
+import { HOTELS_PUBLIC } from "@/lib/feature-flags"
 
 const HERO_TOUR_COLUMNS =
   "id, title, slug, location, cover_image_url, card_image_url, use_dark_text_desktop, use_dark_text_mobile, price_usd, price_suffix, discount_price, deal_end_date, pricing_model, pricing_tiers, category_type, approx_lat, approx_lng"
@@ -116,8 +117,8 @@ async function fetchHomepageHeroData(): Promise<HomepageHeroPayload> {
   ])
 
   const activities = (activitiesRes.data || []).map(withActivityHref)
-  const hotels = (hotelsRes.data || []).map(hotelListing)
-  const featuredHotels = (featuredHotelsRes.data || []).map(hotelListing)
+  const hotels = HOTELS_PUBLIC ? (hotelsRes.data || []).map(hotelListing) : []
+  const featuredHotels = HOTELS_PUBLIC ? (featuredHotelsRes.data || []).map(hotelListing) : []
   const featuredActivities = (featuredRes.data || []).map(withActivityHref)
 
   return {

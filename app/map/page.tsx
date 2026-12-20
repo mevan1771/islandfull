@@ -1,6 +1,7 @@
 import { MapClientWrapper } from "@/components/map/MapClientWrapper"
 import type { MapTour } from "@/components/map/InteractiveMap"
 import { supabase } from "@/lib/supabase"
+import { HOTELS_PUBLIC } from "@/lib/feature-flags"
 
 export const revalidate = 0 // Opt out of caching for now to always show fresh tours
 
@@ -82,7 +83,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
     }
   }
 
-  if (currentVertical === 'all' || currentVertical === 'hotel') {
+  if (HOTELS_PUBLIC && (currentVertical === 'all' || currentVertical === 'hotel')) {
     const { data: hotels, error: hotelsError } = await supabase
       .from('hotels')
       .select('id, title, slug, location, description, cover_image_url, latitude, longitude, hotel_room_types(nightly_rate_usd, is_active)')

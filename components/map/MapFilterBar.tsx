@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Compass, Heart, ArrowLeft } from "lucide-react"
+import { HOTELS_PUBLIC } from "@/lib/feature-flags"
 
 interface MapFilterBarProps {
   activeCategory: string
@@ -35,7 +36,7 @@ export function MapFilterBar({
           { id: "saved", name: "", icon: Heart },
           { id: "tour", name: "Tours", isVertical: true },
           { id: "transport", name: "Transport", isVertical: true },
-          { id: "hotel", name: "Hotels", isVertical: true },
+          ...(HOTELS_PUBLIC ? [{ id: "hotel", name: "Hotels", isVertical: true }] : []),
         ]
       : [
           { id: "back", name: "All", icon: ArrowLeft, isVertical: true },

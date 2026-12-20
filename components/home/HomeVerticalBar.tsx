@@ -10,19 +10,22 @@ import { useHomeBrowseStore } from "@/store/useHomeBrowseStore"
 import { useExploreMapStore } from "@/store/useExploreMapStore"
 import { useMobileChromeStore } from "@/store/useMobileChromeStore"
 import { useSyncMobileChrome } from "@/hooks/useSyncMobileChrome"
+import { HOTELS_PUBLIC } from "@/lib/feature-flags"
 
 const ICON_V = "20261019b"
 
-const VERTICALS = [
+const ALL_VERTICALS = [
   { id: "tour", label: "Tours", src: `/images/icons/tour-icon.jpg?v=${ICON_V}` },
   { id: "transport", label: "Transport", src: `/images/icons/Transport-icon.jpg?v=${ICON_V}` },
   { id: "hotel", label: "Hotels", src: `/images/icons/hotel-icon.jpg?v=${ICON_V}` },
 ] as const
 
-type VerticalId = (typeof VERTICALS)[number]["id"]
+const VERTICALS = HOTELS_PUBLIC ? ALL_VERTICALS : ALL_VERTICALS.filter((item) => item.id !== "hotel")
+
+type VerticalId = (typeof ALL_VERTICALS)[number]["id"]
 
 function isVertical(value: string | null): value is VerticalId {
-  return VERTICALS.some((item) => item.id === value)
+  return ALL_VERTICALS.some((item) => item.id === value)
 }
 
 const tapClass =
@@ -80,7 +83,7 @@ function HomeVerticalBarInner() {
     router.prefetch("/events")
     router.prefetch("/?vertical=tour")
     router.prefetch("/transport")
-    router.prefetch("/?vertical=hotel")
+    if (HOTELS_PUBLIC) router.prefetch("/?vertical=hotel")
     router.prefetch("/transport/plan")
   }, [router])
 
@@ -120,7 +123,7 @@ function HomeVerticalBarInner() {
       }`}
       aria-label="Browse"
     >
-      <div className="grid grid-cols-6">
+      <div className={HOTELS_PUBLIC ? "grid grid-cols-6" : "grid grid-cols-5"}>
         {VERTICALS.map(({ id, label, src }) => {
           const selected = onHome && active === id
           return (

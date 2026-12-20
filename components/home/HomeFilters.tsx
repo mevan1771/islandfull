@@ -17,6 +17,7 @@ import { PAGE_SHELL } from "@/lib/page-shell"
 import { readTripSearchFromParams, writeTripSearchToParams } from "@/lib/trip-search"
 import { useHomeBrowseStore } from "@/store/useHomeBrowseStore"
 import { useEventBrowseStore } from "@/store/useEventBrowseStore"
+import { HOTELS_PUBLIC } from "@/lib/feature-flags"
 import { ensureTripSearchHydrated, useTripSearchStore } from "@/store/useTripSearchStore"
 
 export function HomeFilters({
@@ -49,7 +50,7 @@ export function HomeFilters({
   useEffect(() => {
     router.prefetch("/?vertical=tour")
     router.prefetch("/transport")
-    router.prefetch("/?vertical=hotel")
+    if (HOTELS_PUBLIC) router.prefetch("/?vertical=hotel")
   }, [router])
 
   const [location, setLocation] = useState(currentLocation)

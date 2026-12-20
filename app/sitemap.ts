@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js"
 import { SITE_URL } from "@/lib/seo"
 import { TRANSPORT_ROUTES } from "@/lib/transport-seo"
 import { DESTINATIONS, destinationSlug } from "@/lib/destinations"
+import { HOTELS_PUBLIC } from "@/lib/feature-flags"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -54,12 +55,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }))
 
-  const hotelRoutes: MetadataRoute.Sitemap = (hotels || []).map((hotel) => ({
-    url: `${SITE_URL}/hotel/${hotel.slug}`,
-    lastModified: new Date(hotel.updated_at || now),
-    changeFrequency: "weekly",
-    priority: 0.7,
-  }))
+  const hotelRoutes: MetadataRoute.Sitemap = HOTELS_PUBLIC
+    ? (hotels || []).map((hotel) => ({
+        url: `${SITE_URL}/hotel/${hotel.slug}`,
+        lastModified: new Date(hotel.updated_at || now),
+        changeFrequency: "weekly" as const,
+        priority: 0.7,
+      }))
+    : []
 
   return [...staticRoutes, ...activityRoutes, ...hotelRoutes]
 }

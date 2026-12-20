@@ -77,7 +77,7 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
 
   return (
     <div className="relative min-w-0">
-      <div className="flex items-center justify-between gap-3 mb-1">
+      <div className="flex items-center justify-between gap-3 mb-0.5 md:mb-1">
         <p className="text-[10px] md:text-xs font-extrabold uppercase text-gray-800 tracking-wider">When</p>
         <div className="flex items-center gap-2">
           <button
@@ -86,7 +86,7 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
               setWeekend(true)
               setTripDate("")
             }}
-            className={`h-8 px-3 rounded-full text-xs font-semibold border ${
+            className={`h-6 md:h-8 px-2.5 md:px-3 rounded-full text-[11px] md:text-xs font-semibold border ${
               weekend && !day ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-[#EBEBEB]"
             }`}
           >
@@ -99,7 +99,7 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
                 clearWhen()
                 setTripDate("")
               }}
-              className="text-xs font-semibold text-zinc-500 hover:text-zinc-900"
+              className="text-[11px] md:text-xs font-semibold text-zinc-500 hover:text-zinc-900"
             >
               Clear
             </button>
@@ -108,16 +108,16 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
       </div>
 
       {peek.left ? (
-        <div className="pointer-events-none absolute inset-y-8 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent" />
+        <div className="pointer-events-none absolute inset-y-6 md:inset-y-8 left-0 z-10 w-8 md:w-10 bg-gradient-to-r from-white to-transparent" />
       ) : null}
       {peek.right ? (
-        <div className="pointer-events-none absolute inset-y-8 right-0 z-10 w-10 bg-gradient-to-l from-white to-transparent" />
+        <div className="pointer-events-none absolute inset-y-6 md:inset-y-8 right-0 z-10 w-8 md:w-10 bg-gradient-to-l from-white to-transparent" />
       ) : null}
 
       <div
         ref={scrollerRef}
         data-lenis-prevent
-        className="relative flex w-full min-w-0 overflow-x-auto flex-nowrap items-stretch gap-0 hide-scrollbar cursor-grab active:cursor-grabbing py-1"
+        className="relative flex w-full min-w-0 overflow-x-auto flex-nowrap items-end md:items-stretch gap-0 hide-scrollbar cursor-grab active:cursor-grabbing py-0.5 md:py-1"
         onPointerDown={(event) => {
           const el = scrollerRef.current
           if (!el || event.pointerType === "touch") return
@@ -137,7 +137,7 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
           drag.current.active = false
         }}
       >
-        <div className="pointer-events-none absolute left-8 right-8 top-[2.55rem] h-px bg-[#EBEBEB]" />
+        <div className="pointer-events-none absolute left-8 right-8 top-[2.15rem] md:top-[2.55rem] h-px bg-[#EBEBEB]" />
         {days.map((date, index) => {
           const iso = isoOf(date)
           const count = counts.get(iso) || 0
@@ -166,24 +166,24 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
                   setTripDate(iso)
                 }
               }}
-              className="relative z-[1] shrink-0 w-[3.15rem] md:w-[3.4rem] flex flex-col items-center gap-1 py-0.5 touch-manipulation select-none"
+              className="relative z-[1] shrink-0 w-[2.45rem] md:w-[3.4rem] flex flex-col items-center gap-0 md:gap-1 py-0 md:py-0.5 touch-manipulation select-none"
             >
               <span
-                className={`h-3 text-[9px] font-bold uppercase tracking-wide ${
+                className={`hidden md:block h-3 text-[9px] font-bold uppercase tracking-wide ${
                   showMonth ? "text-zinc-400" : "text-transparent"
                 }`}
               >
                 {format(date, "MMM")}
               </span>
               <span
-                className={`text-[10px] font-semibold ${
+                className={`text-[9px] md:text-[10px] font-semibold leading-none ${
                   active || isToday(date) || isTomorrow(date) ? "text-rose-500" : sat || sun ? "text-zinc-700" : "text-zinc-400"
                 }`}
               >
                 {label}
               </span>
               <span
-                className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition ${
+                className={`mt-1 flex h-7 w-7 md:h-9 md:w-9 items-center justify-center rounded-full text-[13px] md:text-sm font-bold transition ${
                   active
                     ? "bg-zinc-900 text-white"
                     : count
@@ -193,7 +193,7 @@ export function EventTimeline({ events }: { events: EventRow[] }) {
               >
                 {format(date, "d")}
               </span>
-              <span className={`h-1.5 w-1.5 rounded-full ${count ? "bg-rose-500" : "bg-transparent"}`} />
+              <span className={`mt-0.5 h-1 w-1 md:h-1.5 md:w-1.5 rounded-full ${count ? "bg-rose-500" : "bg-transparent"}`} />
             </button>
           )
         })}
