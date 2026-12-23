@@ -159,8 +159,8 @@ export function TopDestinationsRail() {
   if (!destinations.length) return null
 
   return (
-    <section className="pt-0 pb-1 md:pt-0 md:pb-3">
-      <RailHeader title="Top destinations in Sri Lanka" href="/destinations" label="See all" />
+    <section className="pt-0 pb-1 md:pb-3">
+      <h2 className="sr-only">Top destinations in Sri Lanka</h2>
       <div className="relative min-w-0">
         {peek.left ? (
           <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent" />
