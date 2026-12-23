@@ -113,7 +113,6 @@ export function MobileSearch({
   const unlockChrome = useMobileChromeStore((s) => s.unlock)
   const searchOpen = useMobileChromeStore((s) => s.searchOpen)
   const setSearchOpen = useMobileChromeStore((s) => s.setSearchOpen)
-  const chromeHidden = useMobileChromeStore((s) => s.hidden)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const searchLockRef = useRef(false)
   const focusedRef = useRef(false)
@@ -282,20 +281,13 @@ export function MobileSearch({
 
   useEffect(() => {
     if (!searchOpen) return
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" })
     const id = window.setTimeout(() => searchInputRef.current?.focus(), 40)
     return () => window.clearTimeout(id)
   }, [searchOpen])
 
-  const showPill = !mapOpen
-
   return (
     <>
-      <div
-        ref={slotRef}
-        data-home-search-card
-        className={`sm:hidden ${mapOpen ? "hidden" : "h-0"}`}
-        aria-hidden
-      />
       {searchOpen || isFocused ? (
         <button
           type="button"
@@ -309,17 +301,27 @@ export function MobileSearch({
         />
       ) : null}
       <div
-        className={`sm:hidden fixed inset-x-0 z-[45] px-4 pb-2 transition-[bottom,transform] duration-200 ease-out ${
-          !showPill
-            ? "hidden"
-            : chromeHidden
-              ? "bottom-[max(0.75rem,env(safe-area-inset-bottom))] translate-y-0"
-              : "bottom-[calc(4.75rem+env(safe-area-inset-bottom))] translate-y-0"
-        }`}
+        ref={slotRef}
+        data-home-search-card
+        className={`sm:hidden relative z-[45] px-4 pt-2 pb-2 ${mapOpen ? "hidden" : ""}`}
       >
+        <form
+          onSubmit={handleSearch}
+          className="pointer-events-auto bg-white rounded-full shadow-[0_8px_28px_rgba(15,23,42,0.18)]"
+        >
+          <div className="flex min-w-0 items-center h-11 overflow-hidden rounded-full border border-zinc-200 pl-3.5 pr-1 gap-1 focus-within:border-rose-400">
+            <MapPin className="w-4 h-4 text-zinc-400 shrink-0" />
+            <WhereField {...whereProps} />
+            <MobileTripChips
+              onOpenDate={() => setTripSheet("date")}
+              onOpenGuests={() => setTripSheet("guests")}
+            />
+            <SearchRowActions sort={sortValue} onSort={onSort} />
+          </div>
+        </form>
         {isDropdownOpen && suggestions.length > 0 ? (
           <ul
-            className="pointer-events-auto mb-2 max-h-60 overflow-y-auto overscroll-contain rounded-xl border border-zinc-100 bg-white shadow-xl [touch-action:pan-y] [-webkit-overflow-scrolling:touch]"
+            className="pointer-events-auto absolute inset-x-4 top-full z-10 mt-1 max-h-60 overflow-y-auto overscroll-contain rounded-xl border border-zinc-100 bg-white shadow-xl [touch-action:pan-y] [-webkit-overflow-scrolling:touch]"
             onPointerDown={(event) => {
               listDrag.current = { y: event.clientY, moved: false }
               event.stopPropagation()
@@ -348,23 +350,9 @@ export function MobileSearch({
             ))}
           </ul>
         ) : null}
-        <form
-          onSubmit={handleSearch}
-          className="pointer-events-auto bg-white rounded-full shadow-[0_8px_28px_rgba(15,23,42,0.18)]"
-        >
-          <div className="flex min-w-0 items-center h-11 overflow-hidden rounded-full border border-zinc-200 pl-3.5 pr-1 gap-1 focus-within:border-rose-400">
-            <MapPin className="w-4 h-4 text-zinc-400 shrink-0" />
-            <WhereField {...whereProps} />
-            <MobileTripChips
-              onOpenDate={() => setTripSheet("date")}
-              onOpenGuests={() => setTripSheet("guests")}
-            />
-            <SearchRowActions sort={sortValue} onSort={onSort} />
-          </div>
-        </form>
       </div>
 
-      <div id="home-browse" className={`sm:hidden relative z-10 min-w-0 pt-3 pb-1 ${mapOpen ? "hidden" : ""}`}>
+      <div id="home-browse" className={`sm:hidden relative z-10 min-w-0 pt-1 pb-1 ${mapOpen ? "hidden" : ""}`}>
         <div className="min-w-0 px-3">
           {extraChips || <HomeCategoryChips dynamicCategories={dynamicCategories} passive={stuck} />}
         </div>

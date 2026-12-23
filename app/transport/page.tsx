@@ -56,7 +56,7 @@ export default async function TransportMarketplacePage({
       categories={dynamicCategories}
       vertical="transport"
     >
-    <div className="min-w-0 max-w-full pb-36 sm:pb-24 [overflow-anchor:none]" data-home-page>
+    <div className="min-w-0 max-w-full pb-28 sm:pb-24 [overflow-anchor:none]" data-home-page>
       <HeaderThemeSetter useDarkTextDesktop useDarkTextMobile />
       <JsonLd
         data={[

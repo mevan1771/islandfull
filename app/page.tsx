@@ -75,7 +75,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
       categories={dynamicCategories}
       vertical={currentVertical}
     >
-    <div className="min-w-0 max-w-full pb-36 sm:pb-8 [overflow-anchor:none]" data-home-page>
+    <div className="min-w-0 max-w-full pb-28 sm:pb-8 [overflow-anchor:none]" data-home-page>
       <HeaderThemeSetter useDarkTextDesktop useDarkTextMobile />
       <HomeScrollRestore listingKey={`${currentVertical}:${currentCategory}:${params.location || ""}:${params.sort || ""}`} />
 
