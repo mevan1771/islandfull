@@ -166,7 +166,7 @@ export function InteractiveMap({ tours, dynamicCategories = [], currentVertical 
       duration: isDestinationMode ? 1400 : 1600,
       essential: true,
       curve: 1.4,
-      offset: isDestinationMode ? [0, -160] : [0, -80]
+      offset: isDestinationMode ? [0, -160] : embed ? [0, 0] : [0, -80]
     })
   }, [isDestinationMode, compact, embed])
 
@@ -337,13 +337,15 @@ export function InteractiveMap({ tours, dynamicCategories = [], currentVertical 
         }}
       />
 
-      {/* Render the drawer completely outside the map canvas layer */}
+      {/* Split explore map shows the listing in the left pane instead of a map popup */}
       {!compact && (
+      <div className={embed ? "lg:hidden" : ""}>
       <MapPreviewDrawer
         tour={selectedTour}
         onClose={() => setSelectedTour(null)}
         contained={isDestinationMode || embed}
       />
+      </div>
       )}
 
     </div>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { MapClientWrapper } from "@/components/map/MapClientWrapper"
 import type { MapTour } from "@/components/map/InteractiveMap"
+import { MapSplitListing } from "@/components/map/MapSplitListing"
 import { useExploreMapStore } from "@/store/useExploreMapStore"
 
 export function HomeExploreShell({
@@ -21,7 +22,9 @@ export function HomeExploreShell({
   const [mounted, setMounted] = useState(false)
   const [resizeToken, setResizeToken] = useState(0)
   const [focusedId, setFocusedId] = useState<string | null>(null)
+  const [preview, setPreview] = useState<MapTour | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const listScrollRef = useRef(0)
 
   const pins = useMemo(
     () => mapTours.filter((item) => (item.category_type || "tour") === vertical),
@@ -43,13 +46,22 @@ export function HomeExploreShell({
   }, [open, vertical])
 
   useEffect(() => {
+    if (!open) setPreview(null)
+  }, [open])
+
+  useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false)
+      if (event.key !== "Escape") return
+      if (preview) {
+        setPreview(null)
+        return
+      }
+      setOpen(false)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [open, setOpen])
+  }, [open, preview, setOpen])
 
   useEffect(() => {
     document.documentElement.classList.toggle("explore-map-open", open)
@@ -57,7 +69,7 @@ export function HomeExploreShell({
   }, [open])
 
   useEffect(() => {
-    if (!open) return
+    if (!open || preview) return
     const root = listRef.current
     if (!root) return
 
@@ -97,10 +109,23 @@ export function HomeExploreShell({
       observer.disconnect()
       mutations.disconnect()
     }
-  }, [open, pins])
+  }, [open, pins, preview])
 
   const onTourSelect = useCallback((tour: MapTour) => {
     setFocusedId(tour.id)
+    if (listRef.current) listScrollRef.current = listRef.current.scrollTop
+    setPreview(tour)
+  }, [])
+
+  useEffect(() => {
+    if (preview && listRef.current) listRef.current.scrollTop = 0
+  }, [preview?.id])
+
+  const onBackToResults = useCallback(() => {
+    setPreview(null)
+    window.setTimeout(() => {
+      if (listRef.current) listRef.current.scrollTop = listScrollRef.current
+    }, 40)
   }, [])
 
   return (
@@ -116,7 +141,8 @@ export function HomeExploreShell({
             : "w-full"
         }`}
       >
-        {children}
+        {preview ? <MapSplitListing tour={preview} onBack={onBackToResults} /> : null}
+        <div className={preview ? "hidden" : ""}>{children}</div>
       </div>
 
       <aside

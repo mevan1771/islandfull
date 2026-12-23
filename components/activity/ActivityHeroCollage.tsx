@@ -26,11 +26,13 @@ export function ActivityHeroCollage({
   galleryUrls = [],
   title,
   location,
+  compact = false,
 }: {
   coverUrl: string
   galleryUrls?: string[] | null
   title: string
   location?: string | null
+  compact?: boolean
 }) {
   const all = uniqueUrls(coverUrl, Array.isArray(galleryUrls) ? galleryUrls : [])
   const cover = all[0] || "/placeholder.jpg"
@@ -50,12 +52,14 @@ export function ActivityHeroCollage({
 
   return (
     <>
-      <div className="relative px-4 mx-auto max-w-7xl pb-0 md:pb-14">
+      <div className={`relative px-4 mx-auto max-w-7xl pb-0 ${compact ? "md:pb-6" : "md:pb-14"}`}>
         <div
           className={`relative ${
             hasCollage
-              ? "grid grid-cols-1 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-2 md:gap-2.5 h-[35svh] md:h-[480px]"
-              : "h-[35svh] md:h-[480px]"
+              ? `grid grid-cols-1 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-2 md:gap-2.5 ${compact ? "h-[220px] md:h-[280px]" : "h-[35svh] md:h-[480px]"}`
+              : compact
+                ? "h-[220px] md:h-[280px]"
+                : "h-[35svh] md:h-[480px]"
           }`}
         >
           <button
