@@ -211,7 +211,9 @@ export function DestinationsView() {
       sessionStorage.setItem("islandfull:return-dest", destinationSlug(branchHub.name))
       setActiveLocation({ ...branchHub.coordinates, zoom: 9.2 })
       window.scrollTo({ top: 0, behavior: "auto" })
-      return
+      return () => {
+        sessionStorage.removeItem("islandfull:return-dest")
+      }
     }
     sessionStorage.removeItem("islandfull:return-dest")
   }, [branchHub])

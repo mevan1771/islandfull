@@ -32,10 +32,10 @@ function pinUntilSettled(apply: () => void, onDone: () => void) {
     requestAnimationFrame(run),
     requestAnimationFrame(() => requestAnimationFrame(run)),
   ]
-  const timers = [40, 120, 280].map((ms) => window.setTimeout(run, ms))
+  const timers = [40, 120, 280, 500, 800].map((ms) => window.setTimeout(run, ms))
   const done = window.setTimeout(() => {
     if (!cancelled) onDone()
-  }, 360)
+  }, 900)
 
   const stopWhenUserMoves = () => {
     if (cancelled) return

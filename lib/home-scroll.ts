@@ -2,6 +2,7 @@ const SCROLL_KEY = "islandfull:home-scroll"
 const RESTORE_KEY = "islandfull:home-scroll-restore"
 const HREF_KEY = "islandfull:home-return-href"
 const SLUG_KEY = "islandfull:home-scroll-slug"
+const CARD_TOP_KEY = "islandfull:home-scroll-card-top"
 const HIST_KEY = "islandfull:home-scroll-hist"
 const HEADER_KEY = "islandfull:home-header-hidden"
 const TOP_KEY = "islandfull:home-scroll-top"
@@ -84,15 +85,39 @@ function currentScrollY() {
   )
 }
 
+function cssEscape(value: string) {
+  if (typeof CSS !== "undefined" && typeof CSS.escape === "function") return CSS.escape(value)
+  return value.replace(/["\\]/g, "\\$&")
+}
+
+function listingHomePath(pathname: string) {
+  return pathname === "/" || pathname === "/transport" || pathname === "/events"
+}
+
+function homeCardEl(slug: string) {
+  try {
+    return document.querySelector<HTMLElement>(`[data-home-card="${cssEscape(slug)}"]`)
+  } catch {
+    return document.querySelector<HTMLElement>(`[data-home-card="${slug}"]`)
+  }
+}
+
 export function markHomeScrollForRestore(slug?: string) {
   if (typeof window === "undefined") return
-  if (window.location.pathname !== "/") return
+  if (!listingHomePath(window.location.pathname)) return
   try {
     sessionStorage.setItem(SCROLL_KEY, String(currentScrollY()))
     sessionStorage.setItem(RESTORE_KEY, "1")
     sessionStorage.setItem(HREF_KEY, safeHomeHref(window.location.pathname + window.location.search))
-    if (slug) sessionStorage.setItem(SLUG_KEY, slug)
-    else sessionStorage.removeItem(SLUG_KEY)
+    if (slug) {
+      sessionStorage.setItem(SLUG_KEY, slug)
+      const card = homeCardEl(slug)
+      if (card) sessionStorage.setItem(CARD_TOP_KEY, String(Math.round(card.getBoundingClientRect().top)))
+      else sessionStorage.removeItem(CARD_TOP_KEY)
+    } else {
+      sessionStorage.removeItem(SLUG_KEY)
+      sessionStorage.removeItem(CARD_TOP_KEY)
+    }
     sessionStorage.setItem(HIST_KEY, String(window.history.length))
     suppressHomeHeader()
   } catch {
@@ -135,6 +160,7 @@ export function markHomeArriveTop() {
     sessionStorage.removeItem(RESTORE_KEY)
     sessionStorage.removeItem(SCROLL_KEY)
     sessionStorage.removeItem(SLUG_KEY)
+    sessionStorage.removeItem(CARD_TOP_KEY)
   } catch {
     // Ignore private-mode storage failures.
   }
@@ -224,6 +250,7 @@ export function consumeHomeScrollRestore(): number | null {
     sessionStorage.removeItem(RESTORE_KEY)
     sessionStorage.removeItem(SCROLL_KEY)
     sessionStorage.removeItem(SLUG_KEY)
+    sessionStorage.removeItem(CARD_TOP_KEY)
   } catch {
     // Ignore private-mode storage failures.
   }
@@ -259,6 +286,7 @@ export function clearHomeScrollRestore() {
     sessionStorage.removeItem(RESTORE_KEY)
     sessionStorage.removeItem(SCROLL_KEY)
     sessionStorage.removeItem(SLUG_KEY)
+    sessionStorage.removeItem(CARD_TOP_KEY)
     sessionStorage.removeItem(TOP_KEY)
   } catch {
     // Ignore private-mode storage failures.
@@ -377,6 +405,22 @@ export function restoreHomeScroll(): boolean {
   if (typeof window === "undefined") return false
   const y = peekHomeScrollRestore()
   if (y == null) return false
+  const slug = peekHomeScrollSlug()
+  if (slug) {
+    const card = homeCardEl(slug)
+    if (card) {
+      let offset = 80
+      try {
+        const raw = sessionStorage.getItem(CARD_TOP_KEY)
+        const parsed = raw ? Number.parseInt(raw, 10) : NaN
+        if (Number.isFinite(parsed)) offset = parsed
+      } catch {
+        // Keep the default offset under the header.
+      }
+      jumpHomeScroll(currentScrollY() + card.getBoundingClientRect().top - offset)
+      return Math.abs(card.getBoundingClientRect().top - offset) < 48
+    }
+  }
   jumpHomeScroll(y)
   return Math.abs(currentScrollY() - y) < 48
 }
@@ -388,8 +432,7 @@ export function installHomeScrollPopstate() {
   win.__islandfullHomePopstate = true
   window.addEventListener("popstate", () => {
     if (window.location.pathname !== "/") return
-    const y = peekHomeScrollRestore()
-    if (y != null) jumpHomeScroll(y)
+    if (peekHomeScrollRestore() != null) restoreHomeScroll()
   })
 }
 

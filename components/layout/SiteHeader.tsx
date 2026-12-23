@@ -179,15 +179,6 @@ export default function SiteHeader() {
                                     router.push("/?vertical=hotel", { scroll: false })
                                     return
                                 }
-                                try {
-                                    const dest = sessionStorage.getItem("islandfull:return-dest")
-                                    if (dest) {
-                                        router.push(`/destinations/${dest}`)
-                                        return
-                                    }
-                                } catch {
-                                    // Ignore storage failures and go home.
-                                }
                                 suppressHomeHeader()
                                 router.replace(from || peekHomeReturnHref(), { scroll: false })
                             }}

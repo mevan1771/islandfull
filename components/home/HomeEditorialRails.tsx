@@ -178,6 +178,7 @@ export function TopDestinationsRail() {
           <RailLink
             key={dest.id}
             href={`/destinations/${destinationSlug(dest.name)}`}
+            slug={destinationSlug(dest.name)}
             className={destChipClass}
           >
             <div className="flex aspect-square w-full items-center justify-center p-1.5 md:p-3">
