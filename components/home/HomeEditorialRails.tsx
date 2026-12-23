@@ -159,7 +159,7 @@ export function TopDestinationsRail() {
   if (!destinations.length) return null
 
   return (
-    <section className="pt-0 pb-1 md:pt-2 md:pb-3">
+    <section className="pt-0 pb-1 md:pt-0 md:pb-3">
       <RailHeader title="Top destinations in Sri Lanka" href="/destinations" label="See all" />
       <div className="relative min-w-0">
         {peek.left ? (
@@ -170,7 +170,7 @@ export function TopDestinationsRail() {
         ) : null}
       <div
         ref={scrollerRef}
-        className="flex w-full min-w-0 gap-2.5 md:gap-4 overflow-x-auto hide-scrollbar snap-x snap-mandatory px-0.5 py-1.5 md:px-1 md:py-3"
+        className="flex w-full min-w-0 gap-2.5 md:gap-4 overflow-x-auto hide-scrollbar snap-x snap-mandatory px-0.5 py-1 md:px-1 md:py-2"
       >
         {destinations.map((dest) => {
           const badge = destinationBadgeFor(dest.name)
