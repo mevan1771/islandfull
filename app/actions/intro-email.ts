@@ -1,6 +1,7 @@
 "use server"
 
 import React from "react"
+import { revalidatePath } from "next/cache"
 import { Resend } from "resend"
 import { render } from "@react-email/components"
 import { createClient } from "@/utils/supabase/server"
@@ -66,12 +67,18 @@ export async function sendIntroEmail(input: { firstName: string; toEmail: string
       return { success: false, error: error.message || "Failed to send." }
     }
 
-    const { error: logError } = await supabaseAdmin.from("intro_email_sends").insert({
+    const row = {
       first_name: firstName,
       to_email: toEmail,
       sent_by: user?.id || null,
-    })
+    }
+    let { error: logError } = await supabaseAdmin.from("intro_email_sends").insert(row)
+    if (logError) {
+      const staffLog = await staffClient.from("intro_email_sends").insert(row)
+      logError = staffLog.error
+    }
     if (logError) console.error("Intro email log error:", logError)
+    revalidatePath("/admin/intro-email")
 
     return { success: true }
   } catch (err: unknown) {
@@ -84,11 +91,22 @@ export async function listIntroEmailSends(): Promise<IntroEmailSend[]> {
   const allowed = await requireStaff()
   if (!allowed) return []
 
-  const { data, error } = await supabaseAdmin
+  let { data, error } = await supabaseAdmin
     .from("intro_email_sends")
     .select("id, first_name, to_email, created_at")
     .order("created_at", { ascending: false })
     .limit(200)
+
+  if (error) {
+    const supabase = await createClient()
+    const fallback = await supabase
+      .from("intro_email_sends")
+      .select("id, first_name, to_email, created_at")
+      .order("created_at", { ascending: false })
+      .limit(200)
+    data = fallback.data
+    error = fallback.error
+  }
 
   if (error) {
     console.error("Intro email log fetch error:", error)
