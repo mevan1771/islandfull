@@ -56,10 +56,8 @@ function RailLink({
       data-home-card={slug}
       onPointerDown={(event) => {
         pointerStart.current = { x: event.clientX, y: event.clientY }
-        if (slug) {
-          markHomeScrollForRestore(slug)
-          markPageReturn()
-        }
+        markHomeScrollForRestore(slug)
+        markPageReturn()
       }}
       onClick={(event) => {
         const moved =
@@ -159,7 +157,7 @@ export function TopDestinationsRail() {
   if (!destinations.length) return null
 
   return (
-    <section className="pt-0 pb-1 md:pb-3">
+    <section className="relative z-[1] -mt-4 pb-1 md:-mt-8 md:pb-2">
       <h2 className="sr-only">Top destinations in Sri Lanka</h2>
       <div className="relative min-w-0">
         {peek.left ? (
@@ -170,8 +168,11 @@ export function TopDestinationsRail() {
         ) : null}
       <div
         ref={scrollerRef}
-        className="flex w-full min-w-0 gap-2.5 md:gap-4 overflow-x-auto hide-scrollbar snap-x snap-mandatory px-0.5 py-1 md:px-1 md:py-2"
+        className="flex w-full min-w-0 items-end gap-2.5 overflow-x-auto hide-scrollbar snap-x snap-mandatory px-0.5 pt-4 pb-1 md:gap-4 md:px-1 md:pt-8 md:pb-1"
       >
+        <RailLink href="/destinations" className={destChipClass}>
+          <DestCircle src="/images/badges/top-destinations.png?v=1" alt="Top destinations in Sri Lanka" priority />
+        </RailLink>
         {destinations.map((dest) => {
           const badge = destinationBadgeFor(dest.name)
           return (
@@ -181,31 +182,40 @@ export function TopDestinationsRail() {
             slug={destinationSlug(dest.name)}
             className={destChipClass}
           >
-            <div className="flex aspect-square w-full items-center justify-center p-1.5 md:p-3">
-              <div className="h-full w-full rounded-full shadow-[0_4px_12px_rgba(15,23,42,0.2)] transition-transform duration-300 group-hover:scale-[1.04]">
-                {badge ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={badge.src}
-                    alt={dest.name}
-                    width={160}
-                    height={160}
-                    className="h-full w-full object-contain"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-full bg-[#F4F0E8] ring-1 ring-zinc-200/80">
-                    <span className="px-1.5 text-[9px] md:text-[11px] font-bold uppercase tracking-wide text-zinc-700">
-                      {dest.name}
-                    </span>
-                  </div>
-                )}
+            {badge ? (
+              <DestCircle src={badge.src} alt={dest.name} />
+            ) : (
+              <div className="flex aspect-square w-full origin-bottom scale-[1.12] md:scale-[1.18] items-center justify-center">
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-[#F4F0E8] shadow-[0_4px_12px_rgba(15,23,42,0.2)] ring-1 ring-zinc-200/80 transition-transform duration-300 group-hover:scale-[1.04]">
+                  <span className="px-1.5 text-[9px] md:text-[11px] font-bold uppercase tracking-wide text-zinc-700">
+                    {dest.name}
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
           </RailLink>
           )
         })}
       </div>
       </div>
     </section>
+  )
+}
+
+function DestCircle({ src, alt, priority }: { src: string; alt: string; priority?: boolean }) {
+  return (
+    <div className="flex aspect-square w-full origin-bottom scale-[1.12] md:scale-[1.18] items-center justify-center">
+      <div className="h-full w-full overflow-hidden rounded-full shadow-[0_4px_12px_rgba(15,23,42,0.2)] transition-transform duration-300 group-hover:scale-[1.04]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt={alt}
+          width={200}
+          height={200}
+          fetchPriority={priority ? "high" : undefined}
+          className="h-full w-full object-contain"
+        />
+      </div>
+    </div>
   )
 }
