@@ -55,7 +55,7 @@ export function EventsBrowse({ events, categories = [] }: Props) {
         <HomeFilters extraChips={<EventCategoryChips categories={categories} />} />
       </div>
 
-      <section className="bg-white pt-3 pb-16 md:pt-6 md:pb-8">
+      <section className="bg-white pt-3 pb-36 md:pt-6 md:pb-8">
         <div className={PAGE_SHELL}>
           <div className="mb-2 md:mb-5">
             <EventTimeline events={events} />
