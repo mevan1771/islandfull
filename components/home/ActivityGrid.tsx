@@ -249,8 +249,6 @@ export function ActivityGrid({
 
   return (
     <div>
-      {showDestinations ? <TopDestinationsRail /> : null}
-
       {showDestinations ? (
         <h2 className="mb-2 text-[13px] md:text-lg font-semibold md:font-bold text-zinc-900 md:mb-3">
           {filters.vertical === "hotel" ? "Hotels" : "All Tours"}
@@ -268,7 +266,11 @@ export function ActivityGrid({
         ))}
       </div>
 
-      {showHandpicked ? <HandpickedToursRail tours={handpickedTours} /> : null}
+      {showDestinations ? (
+        <TopDestinationsRail />
+      ) : showHandpicked ? (
+        <HandpickedToursRail tours={handpickedTours} />
+      ) : null}
 
       {afterMustGo.length > 0 ? (
         <div className={`${gridCols} mt-4 md:mt-8`}>

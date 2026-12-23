@@ -13,7 +13,7 @@ const editorialRailClass =
 const mustGoCardClass =
   "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-4rem)/5)] group"
 const destChipClass =
-  "shrink-0 snap-start w-[calc((100%-1.25rem)/3.15)] md:w-[calc((100%-7rem)/8)] group flex items-center justify-center"
+  "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-4rem)/5)] group flex items-center justify-center"
 
 function RailHeader({
   title,
@@ -157,8 +157,8 @@ export function TopDestinationsRail() {
   if (!destinations.length) return null
 
   return (
-    <section className="relative pb-1 md:pb-2">
-      <h2 className="sr-only">Top destinations in Sri Lanka</h2>
+    <section className="py-4 md:py-6">
+      <RailHeader title="Top Destinations" href="/destinations" label="See all" />
       <div className="relative min-w-0">
         {peek.left ? (
           <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent" />
@@ -168,12 +168,9 @@ export function TopDestinationsRail() {
         ) : null}
       <div
         ref={scrollerRef}
-        className="flex w-full min-w-0 items-center gap-2.5 overflow-x-auto hide-scrollbar snap-x snap-mandatory px-0.5 py-1 md:gap-4 md:px-1 md:py-1.5"
+        className="flex w-full min-w-0 items-center gap-2.5 overflow-x-auto hide-scrollbar snap-x snap-mandatory pb-1 md:gap-4"
       >
-        <RailLink href="/destinations" className={destChipClass}>
-          <DestCircle src="/images/badges/top-destinations.png?v=1" alt="Top destinations in Sri Lanka" priority />
-        </RailLink>
-        {destinations.map((dest) => {
+        {destinations.map((dest, index) => {
           const badge = destinationBadgeFor(dest.name)
           return (
           <RailLink
@@ -183,11 +180,11 @@ export function TopDestinationsRail() {
             className={destChipClass}
           >
             {badge ? (
-              <DestCircle src={badge.src} alt={dest.name} />
+              <DestCircle src={badge.src} alt={dest.name} priority={index < 5} />
             ) : (
               <div className="flex aspect-square w-full items-center justify-center">
                 <div className="flex h-full w-full items-center justify-center rounded-full bg-[#F4F0E8] shadow-[0_4px_12px_rgba(15,23,42,0.2)] ring-1 ring-zinc-200/80 transition-transform duration-300 group-hover:scale-[1.04]">
-                  <span className="px-1.5 text-[9px] md:text-[11px] font-bold uppercase tracking-wide text-zinc-700">
+                  <span className="px-1.5 text-xs md:text-sm font-bold uppercase tracking-wide text-zinc-700">
                     {dest.name}
                   </span>
                 </div>
