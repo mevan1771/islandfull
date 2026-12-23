@@ -300,6 +300,7 @@ export function MobileSearch({
           }}
         />
       ) : null}
+      <div className={`sm:hidden ${mapOpen ? "hidden" : "h-14"}`} aria-hidden />
       <div
         ref={slotRef}
         data-home-search-card
