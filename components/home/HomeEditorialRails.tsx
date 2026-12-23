@@ -13,7 +13,7 @@ const editorialRailClass =
 const mustGoCardClass =
   "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-4rem)/5)] group"
 const destChipClass =
-  "shrink-0 snap-start w-[calc((100%-1.25rem)/3)] md:w-[calc((100%-4rem)/5)] group flex items-center justify-center"
+  "shrink-0 snap-start w-[calc((100%-1.875rem)/4)] md:w-[calc((100%-6rem)/7)] group flex items-center justify-center"
 
 function RailHeader({
   title,
