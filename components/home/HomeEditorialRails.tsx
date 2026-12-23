@@ -157,7 +157,7 @@ export function TopDestinationsRail() {
   if (!destinations.length) return null
 
   return (
-    <section className="relative z-[1] -mt-4 pb-1 md:-mt-8 md:pb-2">
+    <section className="relative pb-1 md:pb-2">
       <h2 className="sr-only">Top destinations in Sri Lanka</h2>
       <div className="relative min-w-0">
         {peek.left ? (
@@ -168,7 +168,7 @@ export function TopDestinationsRail() {
         ) : null}
       <div
         ref={scrollerRef}
-        className="flex w-full min-w-0 items-end gap-2.5 overflow-x-auto hide-scrollbar snap-x snap-mandatory px-0.5 pt-4 pb-1 md:gap-4 md:px-1 md:pt-8 md:pb-1"
+        className="flex w-full min-w-0 items-center gap-2.5 overflow-x-auto hide-scrollbar snap-x snap-mandatory px-0.5 py-1 md:gap-4 md:px-1 md:py-1.5"
       >
         <RailLink href="/destinations" className={destChipClass}>
           <DestCircle src="/images/badges/top-destinations.png?v=1" alt="Top destinations in Sri Lanka" priority />
@@ -185,7 +185,7 @@ export function TopDestinationsRail() {
             {badge ? (
               <DestCircle src={badge.src} alt={dest.name} />
             ) : (
-              <div className="flex aspect-square w-full origin-bottom scale-[1.12] md:scale-[1.18] items-center justify-center">
+              <div className="flex aspect-square w-full items-center justify-center">
                 <div className="flex h-full w-full items-center justify-center rounded-full bg-[#F4F0E8] shadow-[0_4px_12px_rgba(15,23,42,0.2)] ring-1 ring-zinc-200/80 transition-transform duration-300 group-hover:scale-[1.04]">
                   <span className="px-1.5 text-[9px] md:text-[11px] font-bold uppercase tracking-wide text-zinc-700">
                     {dest.name}
@@ -204,7 +204,7 @@ export function TopDestinationsRail() {
 
 function DestCircle({ src, alt, priority }: { src: string; alt: string; priority?: boolean }) {
   return (
-    <div className="flex aspect-square w-full origin-bottom scale-[1.12] md:scale-[1.18] items-center justify-center">
+    <div className="flex aspect-square w-full items-center justify-center">
       <div className="h-full w-full overflow-hidden rounded-full shadow-[0_4px_12px_rgba(15,23,42,0.2)] transition-transform duration-300 group-hover:scale-[1.04]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
